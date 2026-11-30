@@ -266,6 +266,9 @@
     <div id="upgradeModal" class="absolute top-0 left-0 w-full h-full bg-black/80 backdrop-blur-md flex flex-col items-center justify-center z-40 hidden pointer-events-auto">
         <div class="max-w-5xl w-full p-4 flex flex-col items-center">
             <h2 id="upgradeTitle" class="text-3xl md:text-4xl font-black text-yellow-400 mb-2 text-center drop-shadow-[0_0_10px_rgba(250,204,21,0.5)]">系統升級！選擇一項強化</h2>
+            <div id="upgradeTimerBanner" class="hidden mb-2 px-5 py-1.5 rounded-full border border-amber-400/60 bg-slate-900/90 text-amber-300 font-mono font-bold text-sm md:text-base shadow-lg">
+                ⏱️ 選擇時限倒數：03:00（時間到未動作將自動移出房間）
+            </div>
             <p id="upgradeWaitText" class="text-slate-300 mb-6 h-6"></p>
             <div id="upgradeOptions" class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
                 <!-- 動態選項 -->
@@ -394,14 +397,21 @@
         let rtdbProbeDone = false;
 
         let toastTimer = null;
-        function showToast(msg) {
+        function showToast(msg, duration = 3200) {
             const el = document.getElementById('toastBanner');
             if (!el) return;
             el.innerText = msg;
             el.classList.remove('hidden');
             if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+            toastTimer = setTimeout(() => el.classList.add('hidden'), duration);
         }
+        try {
+            const pendingKickMsg = sessionStorage.getItem('kd_kick_msg');
+            if (pendingKickMsg) {
+                sessionStorage.removeItem('kd_kick_msg');
+                setTimeout(() => showToast(pendingKickMsg, 6000), 250);
+            }
+        } catch (e) {}
 
         try {
             app = initializeApp(firebaseConfig);
@@ -542,71 +552,70 @@
         const TYPING_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
         const TYPING_LOWER = "abcdefghijklmnopqrstuvwxyz".split("");
 
-        // 小學三年級友善版：超短白話 + 動作標籤
+        // 判斷是否為需要降低敵方數量與速度的闖關教學關卡：第 5 關 (typing 文字) 與 第 15 關 (select 選單)
+        function isReducedTutorialStage(stageIdx = state.tutorialStage) {
+            const wId = TUTORIAL_WEAPONS[stageIdx];
+            return wId === 'typing' || wId === 'select';
+        }
+
         const TUTORIAL_INFO = {
-            'laser':      { icon: '🖱️', title: '雷射滑鼠', action: '🖱️ 移動滑鼠掃過去！', desc: '平常電腦：動滑鼠，就像用手指頭指東西！' },
-            'machinegun': { icon: '🔫', title: '連發機槍', action: '🖱️ 按住「滑鼠左鍵」不放！', desc: '平常電腦：按住左鍵，可以一直點或抓東西！' },
-            'bomb':       { icon: '💣', title: '拖曳炸彈', action: '🖱️ 按住左鍵拖過去 ➔ 放開！', desc: '平常電腦：把檔案「拖」進資料夾再放手！' },
-            'laserwall':  { icon: '🛡️', title: '雷射光牆', action: '🖱️ 按住左鍵「畫一條線」！', desc: '平常電腦：像用小畫家畫線，或框選很多檔案！' },
-            'typing':     { icon: '⌨️', title: '字母爆彈', action: '⌨️ 看到什麼英文字，就按那個鍵！', desc: '平常電腦：練習看鍵盤打英文字母！' },
-            'scroll':     { icon: '🌀', title: '滾輪風暴', action: '↕️ 轉動滑鼠中間的「滾輪」！', desc: '平常電腦：滑網頁或看長文章上下捲動！' },
-            'ctrlx':      { icon: '✂️', title: 'Ctrl + X 剪下', action: '⌨️ 一起按住 [Ctrl] + [X]！', desc: '平常電腦：就像拿剪刀把東西「剪下來」！' },
-            'ctrlc':      { icon: '🛡️', title: 'Ctrl + C 保護罩', action: '⌨️ 一起按住 [Ctrl] + [C]！', desc: '平常電腦：把東西「複製」一份備份保護好！' },
-            'ctrlv':      { icon: '📋', title: 'Ctrl + V 貼上斬', action: '⌨️ 一起按住 [Ctrl] + [V]！', desc: '平常電腦：把剪下來或複製的東西「貼上去」！' },
-            'bounce':     { icon: '🔵', title: '雙擊反射彈', action: '🖱️ 滑鼠左鍵「快按兩下」！', desc: '平常電腦：點兩下左鍵，就能打開資料夾或遊戲！' },
-            'space':      { icon: '⏸️', title: '空白鍵 暫停', action: '⌨️ 按下最長的那顆「空白鍵」！', desc: '平常電腦：看影片時按空白鍵可以「暫停」！' },
-            'at':         { icon: '🌪️', title: '@ 全部彈飛', action: '⌨️ 按住 [Shift] 再按 [2] (@)！', desc: '平常電腦：打 Email 帳號一定要用的「小老鼠 @」！' },
-            'del':        { icon: '🗑️', title: 'Delete 刪除', action: '🖱️ 指著壞蛋 ➔ 按 [Delete]！', desc: '平常電腦：把不要的檔案「丟進垃圾桶刪掉」！' },
-            'enter':      { icon: '⚡', title: 'Enter 超級光束', action: '🖱️ 瞄準壞蛋 ➔ 按 [Enter]！', desc: '平常電腦：打完字按 Enter 代表「確定、送出」！' },
-            'select':     { icon: '🎯', title: '右鍵 戰術選單', action: '🖱️ 按「滑鼠右鍵」➔ 左鍵選炸彈！', desc: '平常電腦：按右鍵會跳出「更多功能選單」！' }
+            laser: { icon: '🖱️', title: '雷射滑鼠', action: '🖱️ 動一動滑鼠，用藍光掃過壞蛋！', desc: '平常電腦：移動滑鼠游標來指東西！' },
+            machinegun: { icon: '🔫', title: '連發機槍', action: '🖱️ 按住「滑鼠左鍵」不放連續射擊！', desc: '平常電腦：滑鼠左鍵用來點選圖示或按鈕！' },
+            bomb: { icon: '💣', title: '拖曳炸彈', action: '🖱️ 按住「左鍵」拖過去，放開丟炸彈！', desc: '平常電腦：按住左鍵拖曳，可以把檔案搬家！' },
+            laserwall: { icon: '🧱', title: '雷射光牆', action: '🖱️ 按住「左鍵」畫出一道光牆擋住壞蛋！', desc: '平常電腦：按住滑鼠拖曳也可以一次框選好多檔案！' },
+            typing: { icon: '⌨️', title: '字母爆彈', action: '⌨️ 看紫色球上的英文字母，按鍵盤引爆！', desc: '平常電腦：用鍵盤打出英文字母和注音！' },
+            scroll: { icon: '🌀', title: '滾輪風暴', action: '🖱️ 上下滾動滑鼠中間的「滾輪」！', desc: '平常電腦：轉動滾輪可以把網頁上下捲動！' },
+            ctrlx: { icon: '✂️', title: 'Ctrl + X 剪下斬', action: '⌨️ 左下角 [Ctrl] 按住 + 按 [X]！', desc: '平常電腦：像拿剪刀把選起來的東西「剪下來」搬走！' },
+            ctrlc: { icon: '🛡️', title: 'Ctrl + C 複製護罩', action: '⌨️ 左下角 [Ctrl] 按住 + 按 [C]！', desc: '平常電腦：把選起來的文字或圖片「複製」一份！' },
+            ctrlv: { icon: '📋', title: 'Ctrl + V 貼上斬', action: '⌨️ 左下角 [Ctrl] 按住 + 按 [V]！', desc: '平常電腦：把剛剛剪下或複製的東西「貼出來」！' },
+            bounce: { icon: '⚡', title: '雙擊反射彈', action: '🖱️ 滑鼠「左鍵」快速連點兩下（嗒嗒）！', desc: '平常電腦：左鍵快點兩下可以打開資料夾或程式！' },
+            space: { icon: '⏸️', title: '空白鍵 休眠', action: '⌨️ 按下鍵盤最下面長長的「空白鍵」！', desc: '平常電腦：打字空一格，看影片按空白鍵還能暫停喔！' },
+            at: { icon: '🔄', title: '@ 重新整理', action: '⌨️ 按住左邊 [Shift] 不放 + 按上面 [2 @]！', desc: '平常電腦：打 Email 信箱時一定會用到小老鼠「@」符號！' },
+            del: { icon: '🗑️', title: 'Delete 刪除', action: '⌨️ 滑鼠指著壞蛋，按右邊的 [Delete / Del] 鍵！', desc: '平常電腦：把不要的壞檔案丟進垃圾桶刪掉！' },
+            enter: { icon: '🚀', title: 'Enter 執行光束', action: '⌨️ 滑鼠瞄準壞蛋，按下大顆的 [Enter] 鍵！', desc: '平常電腦：打完字換下一行，或是按下「確定執行」！' },
+            select: { icon: '🎯', title: '右鍵 戰術選單', action: '🖱️ 先按「右鍵」開選單，再用「左鍵」點榴彈！', desc: '平常電腦：按滑鼠右鍵會跳出功能小選單！' }
         };
 
-        // ==================== 小學三年級專用：完整鍵盤定位 + 動態圖解動畫引擎 ====================
-        let tbAnimId = null;
-        let tbAnimStartTime = 0;
-
-        // 標準完整鍵盤佈局 (主鍵區 14.8u + 間距 0.4u + 編輯/方向鍵區 3u = 18.2u)
         const FULL_KEYBOARD_ROWS = [
             [
-                { id: '`', l: '`', w: 1 }, { id: '1', l: '1', w: 1 }, { id: '2', l: '2', w: 1 }, { id: '3', l: '3', w: 1 },
+                { id: 'Backquote', l: '`', w: 1 }, { id: '1', l: '1', w: 1 }, { id: '2', l: '2@', w: 1 }, { id: '3', l: '3', w: 1 },
                 { id: '4', l: '4', w: 1 }, { id: '5', l: '5', w: 1 }, { id: '6', l: '6', w: 1 }, { id: '7', l: '7', w: 1 },
-                { id: '8', l: '8', w: 1 }, { id: '9', l: '9', w: 1 }, { id: '0', l: '0', w: 1 }, { id: '-', l: '-', w: 1 },
-                { id: '=', l: '=', w: 1 }, { id: 'Bksp', l: '←', w: 1.8 },
-                { gap: 0.4 },
-                { id: 'Ins', l: 'Ins', w: 1 }, { id: 'Hm', l: 'Hm', w: 1 }, { id: 'PU', l: 'PU', w: 1 }
+                { id: '8', l: '8', w: 1 }, { id: '9', l: '9', w: 1 }, { id: '0', l: '0', w: 1 }, { id: 'Minus', l: '-', w: 1 },
+                { id: 'Equal', l: '=', w: 1 }, { id: 'Backspace', l: '←', w: 2 }, { gap: 0.2 },
+                { id: 'Ins', l: 'Ins', w: 1 }, { id: 'Home', l: 'Hm', w: 1 }, { id: 'PgUp', l: 'PU', w: 1 }
             ],
             [
-                { id: 'Tab', l: 'Tab', w: 1.4 }, { id: 'Q', l: 'Q', w: 1 }, { id: 'W', l: 'W', w: 1 }, { id: 'E', l: 'E', w: 1 },
+                { id: 'Tab', l: 'Tab', w: 1.5 }, { id: 'Q', l: 'Q', w: 1 }, { id: 'W', l: 'W', w: 1 }, { id: 'E', l: 'E', w: 1 },
                 { id: 'R', l: 'R', w: 1 }, { id: 'T', l: 'T', w: 1 }, { id: 'Y', l: 'Y', w: 1 }, { id: 'U', l: 'U', w: 1 },
-                { id: 'I', l: 'I', w: 1 }, { id: 'O', l: 'O', w: 1 }, { id: 'P', l: 'P', w: 1 }, { id: '[', l: '[', w: 1 },
-                { id: ']', l: ']', w: 1 }, { id: '\\', l: '\\', w: 1.4 },
-                { gap: 0.4 },
-                { id: 'Del', l: 'Del', w: 1 }, { id: 'En', l: 'En', w: 1 }, { id: 'PD', l: 'PD', w: 1 }
+                { id: 'I', l: 'I', w: 1 }, { id: 'O', l: 'O', w: 1 }, { id: 'P', l: 'P', w: 1 }, { id: 'LBracket', l: '[', w: 1 },
+                { id: 'RBracket', l: ']', w: 1 }, { id: 'Backslash', l: '\\', w: 1.5 }, { gap: 0.2 },
+                { id: 'Del', l: 'Del', w: 1 }, { id: 'End', l: 'End', w: 1 }, { id: 'PgDn', l: 'PD', w: 1 }
             ],
             [
-                { id: 'Caps', l: 'Caps', w: 1.7 }, { id: 'A', l: 'A', w: 1 }, { id: 'S', l: 'S', w: 1 }, { id: 'D', l: 'D', w: 1 },
+                { id: 'Caps', l: 'Caps', w: 1.8 }, { id: 'A', l: 'A', w: 1 }, { id: 'S', l: 'S', w: 1 }, { id: 'D', l: 'D', w: 1 },
                 { id: 'F', l: 'F', w: 1 }, { id: 'G', l: 'G', w: 1 }, { id: 'H', l: 'H', w: 1 }, { id: 'J', l: 'J', w: 1 },
-                { id: 'K', l: 'K', w: 1 }, { id: 'L', l: 'L', w: 1 }, { id: ';', l: ';', w: 1 }, { id: "'", l: "'", w: 1 },
-                { id: 'Enter', l: 'Enter', w: 2.1 }
+                { id: 'K', l: 'K', w: 1 }, { id: 'L', l: 'L', w: 1 }, { id: 'Semi', l: ';', w: 1 }, { id: 'Quote', l: "'", w: 1 },
+                { id: 'Enter', l: 'Enter', w: 2.2 }
             ],
             [
-                { id: 'LShift', l: 'Shift', w: 2.2 }, { id: 'Z', l: 'Z', w: 1 }, { id: 'X', l: 'X', w: 1 }, { id: 'C', l: 'C', w: 1 },
+                { id: 'LShift', l: 'Shift', w: 2.3 }, { id: 'Z', l: 'Z', w: 1 }, { id: 'X', l: 'X', w: 1 }, { id: 'C', l: 'C', w: 1 },
                 { id: 'V', l: 'V', w: 1 }, { id: 'B', l: 'B', w: 1 }, { id: 'N', l: 'N', w: 1 }, { id: 'M', l: 'M', w: 1 },
-                { id: ',', l: ',', w: 1 }, { id: '.', l: '.', w: 1 }, { id: '/', l: '/', w: 1 }, { id: 'RShift', l: 'Shift', w: 2.6 },
-                { gap: 1.4 },
-                { id: 'Up', l: '↑', w: 1 }
+                { id: 'Comma', l: ',', w: 1 }, { id: 'Period', l: '.', w: 1 }, { id: 'Slash', l: '/', w: 1 }, { id: 'RShift', l: 'Shift', w: 2.7 },
+                { gap: 1.2 }, { id: 'Up', l: '↑', w: 1 }
             ],
             [
                 { id: 'LCtrl', l: 'Ctrl', w: 1.5 }, { id: 'Win', l: 'Win', w: 1.2 }, { id: 'LAlt', l: 'Alt', w: 1.3 },
-                { id: 'Space', l: '空白鍵 Space', w: 6.0 }, { id: 'RAlt', l: 'Alt', w: 1.2 }, { id: 'Fn', l: 'Fn', w: 1.2 },
-                { id: 'RCtrl', l: 'Ctrl', w: 2.4 },
-                { gap: 0.4 },
-                { id: 'Left', l: '←', w: 1 }, { id: 'Down', l: '↓', w: 1 }, { id: 'Right', l: '→', w: 1 }
+                { id: 'Space', l: '空白鍵 Space', w: 6.5 },
+                { id: 'RAlt', l: 'Alt', w: 1.5 }, { id: 'Fn', l: 'Fn', w: 1.5 }, { id: 'RCtrl', l: 'Ctrl', w: 1.5 },
+                { gap: 0.2 }, { id: 'Left', l: '←', w: 1 }, { id: 'Down', l: '↓', w: 1 }, { id: 'Right', l: '→', w: 1 }
             ]
         ];
 
+        let tbAnimId = null;
+        let tbAnimStartTime = 0;
+
         function stopTutorialAnim() {
-            if (tbAnimId !== null) {
+            if (tbAnimId) {
                 cancelAnimationFrame(tbAnimId);
                 tbAnimId = null;
             }
@@ -1259,7 +1268,10 @@
             coopTotalSlow: 0, recentlyKilled: {},
             coopSubMode: 'relay', // 'relay' (每人獨立防區) | 'shared' (同圖即時共鬥)
             remotePlayers: {},
-            waveTransitioning: false
+            waveTransitioning: false,
+            upgradeTimerInterval: null,
+            upgradeDeadline: 0,
+            upgradeTimeoutHandled: false
         };
         
         const COOP_PLAYER_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#a855f7'];
@@ -1621,6 +1633,10 @@
                     else { this.x = -50; this.y = Math.random() * canvas.height; }
                     const angle = Math.atan2(canvas.height / 2 - this.y, canvas.width / 2 - this.x);
                     let baseSpeed = 0.2 + Math.random() * 0.4 + (lvl * 0.03);
+                    if (state.mode === 'tutorial' && isReducedTutorialStage()) {
+                        // 第 5 關(文字)與第 15 關(選單)大幅降低敵方移動速度
+                        baseSpeed = 0.18 + Math.random() * 0.12;
+                    }
                     this.vx = Math.cos(angle) * baseSpeed;
                     this.vy = Math.sin(angle) * baseSpeed;
                 } else if (state.coopSubMode === 'shared') {
@@ -2667,8 +2683,17 @@
                     if (state.mode === 'single' || state.mode === 'tutorial') {
                         let lvl = state.mode === 'tutorial' ? (state.tutorialStage + 1) : state.level;
                         let currentSpawnRate = Math.max(400, 3000 - (lvl * 150) - (state.timeElapsed / 100));
-                        if (state.mode === 'tutorial') currentSpawnRate = 1000; // 教學模式固定快速出怪避免乾等
-                        if (timestamp - state.lastSpawnTime > currentSpawnRate) { state.enemies.push(new Enemy()); state.lastSpawnTime = timestamp; }
+                        let canSpawn = true;
+                        if (state.mode === 'tutorial') {
+                            if (isReducedTutorialStage()) {
+                                // 第 5 關(文字)與第 15 關(選單)：拉長出怪間隔並限制場上最多同時 4 隻敵人
+                                currentSpawnRate = state.enemies.length === 0 ? 800 : 2600;
+                                if (state.enemies.length >= 4) canSpawn = false;
+                            } else {
+                                currentSpawnRate = 1000; // 其他教學關卡維持固定快速出怪避免乾等
+                            }
+                        }
+                        if (canSpawn && timestamp - state.lastSpawnTime > currentSpawnRate) { state.enemies.push(new Enemy()); state.lastSpawnTime = timestamp; }
                     } else {
                         if (state.waveSpawned < state.waveTotal) {
                             let pCount = state.players ? state.players.length : 1;
@@ -2973,14 +2998,174 @@
         }
 
         // ==================== 升級與 UI 控制 ====================
+        function clearUpgradeTimer() {
+            if (state.upgradeTimerInterval) {
+                clearInterval(state.upgradeTimerInterval);
+                state.upgradeTimerInterval = null;
+            }
+            state.upgradeDeadline = 0;
+            state.upgradeTimeoutHandled = false;
+            const banner = document.getElementById('upgradeTimerBanner');
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function handleKickedFromCoop(reason) {
+            clearUpgradeTimer();
+            state.inUpgradeSession = false;
+            state.upgradesPending = 0;
+            try { sessionStorage.setItem('kd_kick_msg', reason); } catch (e) {}
+            showToast(reason, 6000);
+            // 避免離開時誤刪仍在進行中的房間即時資料庫節點
+            state.isHost = false;
+            backToMenu();
+        }
+
+        async function enforceCoopUpgradeTimeout() {
+            if (state.mode !== 'coop' || !state.roomId || !isFirebaseReady) return;
+            try {
+                const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomId);
+                const snap = await getDoc(roomRef);
+                if (!snap.exists()) return;
+                const data = snap.data();
+                if (data.status !== 'upgrading') return;
+
+                const playerMap = data.players || {};
+                const allUids = Object.keys(playerMap);
+                let orderedUids = Array.isArray(data.playerOrder) ? data.playerOrder.filter(uid => playerMap[uid]) : [...allUids];
+                allUids.forEach(uid => { if (!orderedUids.includes(uid)) orderedUids.push(uid); });
+
+                // 篩選出已完成升級 (ready) 與逾時未動作 (!ready) 的玩家
+                const activeOrder = orderedUids.filter(uid => playerMap[uid] && playerMap[uid].ready);
+                const kickedUids = orderedUids.filter(uid => !playerMap[uid] || !playerMap[uid].ready);
+
+                if (kickedUids.length === 0) return;
+
+                // 清除 RTDB 中被剃除玩家的游標節點
+                if (rtdb && (data.coopSubMode || state.coopSubMode) === 'shared') {
+                    kickedUids.forEach(kUid => {
+                        dbRemove(dbRef(rtdb, `coop_rtdb/rooms/${state.roomId}/cursors/${kUid}`)).catch(() => {});
+                    });
+                }
+
+                // 若全體玩家皆逾時未動作，結束房間並剃除返回主選單
+                if (activeOrder.length === 0) {
+                    if (rtdb && state.roomId) {
+                        dbRemove(dbRef(rtdb, `coop_rtdb/rooms/${state.roomId}`)).catch(() => {});
+                    }
+                    await updateDoc(roomRef, {
+                        status: 'gameover',
+                        players: {},
+                        playerOrder: [],
+                        playersHp: {}
+                    });
+                    if (kickedUids.includes(userId)) {
+                        handleKickedFromCoop('⚠️ 升級選擇超過 3 分鐘未動作，已被系統自動剃除！');
+                    }
+                    return;
+                }
+
+                // 重建剩餘玩家列表、血量，並在接力模式下自動遞補防區座標
+                const newPlayers = {};
+                const newPlayersHp = {};
+                const oldHpMap = data.playersHp || state.playersHp || {};
+
+                activeOrder.forEach((uid, newIdx) => {
+                    const cloned = { ...playerMap[uid], ready: false };
+                    if ((data.coopSubMode || state.coopSubMode) === 'relay' && cloned.towerX !== undefined) {
+                        const localX = ((cloned.towerX % COOP_ZONE_W) + COOP_ZONE_W) % COOP_ZONE_W;
+                        cloned.towerX = newIdx * COOP_ZONE_W + Math.max(70, Math.min(COOP_ZONE_W - 70, localX));
+                    }
+                    newPlayers[uid] = cloned;
+                    newPlayersHp[uid] = oldHpMap[uid] !== undefined ? oldHpMap[uid] : (playerMap[uid].hp !== undefined ? playerMap[uid].hp : 3);
+                });
+
+                const newHostId = activeOrder.includes(data.hostId) ? data.hostId : activeOrder[0];
+                const nextWave = (data.wave || state.wave) + 1;
+                const nextWaveTotal = Math.floor((30 + nextWave * 25) * activeOrder.length * (1 + nextWave * 0.1));
+
+                if (state.isHost && newHostId === userId) {
+                    state.wave = nextWave;
+                    state.waveSpawned = 0;
+                    state.waveTotal = nextWaveTotal;
+                    state.playersHp = newPlayersHp;
+                    state.waveTransitioning = false;
+                }
+
+                await updateDoc(roomRef, {
+                    hostId: newHostId,
+                    players: newPlayers,
+                    playerOrder: activeOrder,
+                    playersHp: newPlayersHp,
+                    status: 'playing',
+                    wave: nextWave,
+                    waveSpawned: 0,
+                    waveTotal: nextWaveTotal
+                });
+
+                if (kickedUids.includes(userId)) {
+                    handleKickedFromCoop('⚠️ 升級選擇超過 3 分鐘未動作，已被系統自動剃除！');
+                }
+            } catch (err) {
+                console.error("enforceCoopUpgradeTimeout failed:", err);
+            }
+        }
+
+        function startCoopUpgradeTimer() {
+            clearUpgradeTimer();
+            const DURATION_MS = 180000; // 3 分鐘 (180秒)
+            state.upgradeDeadline = performance.now() + DURATION_MS;
+            state.upgradeTimeoutHandled = false;
+            const banner = document.getElementById('upgradeTimerBanner');
+            if (banner) banner.classList.remove('hidden');
+
+            const updateTick = () => {
+                if (!state.isPlaying || state.mode !== 'coop' || !state.isPaused) {
+                    clearUpgradeTimer();
+                    return;
+                }
+                const remMs = state.upgradeDeadline - performance.now();
+                const remSec = Math.max(0, Math.ceil(remMs / 1000));
+                const mins = String(Math.floor(remSec / 60)).padStart(2, '0');
+                const secs = String(remSec % 60).padStart(2, '0');
+
+                if (banner) {
+                    banner.classList.remove('hidden');
+                    const myReady = !state.inUpgradeSession && state.upgradesPending <= 0;
+                    if (remSec <= 30) {
+                        banner.className = 'mb-2 px-5 py-1.5 rounded-full border-2 border-red-500 bg-red-950/90 text-red-200 font-mono font-bold text-sm md:text-base shadow-lg animate-pulse';
+                    } else if (remSec <= 60) {
+                        banner.className = 'mb-2 px-5 py-1.5 rounded-full border border-orange-400 bg-slate-900/90 text-orange-300 font-mono font-bold text-sm md:text-base shadow-lg';
+                    } else {
+                        banner.className = 'mb-2 px-5 py-1.5 rounded-full border border-amber-400/60 bg-slate-900/90 text-amber-300 font-mono font-bold text-sm md:text-base shadow-lg';
+                    }
+                    banner.innerText = myReady
+                        ? `⏱️ 等待隊友倒數：${mins}:${secs}（時間到未動作之隊友將自動剃除）`
+                        : `⏱️ 選擇時限倒數：${mins}:${secs}（時間到未動作將自動移出房間）`;
+                }
+
+                // 時間到執行防呆剃除（房主立即處理；若房主本身離線或未動作，3秒緩衝後由存活客戶端接手處理）
+                if (remMs <= 0 && !state.upgradeTimeoutHandled) {
+                    if (state.isHost || remMs <= -3000) {
+                        state.upgradeTimeoutHandled = true;
+                        enforceCoopUpgradeTimeout();
+                    }
+                }
+            };
+
+            updateTick();
+            state.upgradeTimerInterval = setInterval(updateTick, 250);
+        }
+
         function triggerLevelUp(isConsecutive = false) {
             // 單人模式1次，合作模式第二回合開始2次
             if (!isConsecutive) {
                 state.inUpgradeSession = true;
                 if (state.mode === 'coop') {
                     state.upgradesPending = (state.wave === 1) ? 1 : 2;
+                    startCoopUpgradeTimer();
                 } else {
                     state.upgradesPending = 1;
+                    clearUpgradeTimer();
                 }
             }
             
@@ -3077,6 +3262,7 @@
 
         function gameOver() {
             state.isPlaying = false;
+            clearUpgradeTimer();
             stopTutorialAnim();
             document.getElementById('finalScore').innerText = state.score;
             
@@ -3201,6 +3387,14 @@
                 if (!snap.exists()) return backToMenu();
                 const data = snap.data();
                 const playerMap = data.players || {};
+
+                // 防呆剃除偵測：若自身已不在房間玩家名單中，立即顯示通知並退回主選單
+                if (!playerMap[userId]) {
+                    handleKickedFromCoop('⚠️ 升級選擇超過 3 分鐘未動作，您已被系統移出房間！');
+                    return;
+                }
+
+                const prevPlayerCount = state.players ? state.players.length : 0;
                 state.playersData = playerMap;
 
                 if (data.coopSubMode && data.coopSubMode !== state.coopSubMode && !state.isPlaying) {
@@ -3223,6 +3417,20 @@
                 orderedUids = [...orderedUids, ...missingUids];
                 state.players = orderedUids;
                 state.playerIndex = Math.max(0, state.players.indexOf(userId));
+                if (state.isPlaying && prevPlayerCount > state.players.length) {
+                    showToast('⚠️ 有隊友因升級逾時未動作已被系統移出防線！');
+                }
+                // 接力模式下若前方防區玩家被剃除，同步更新自身防區內的防禦塔座標
+                if (state.isPlaying && state.coopSubMode === 'relay' && playerMap[userId] && playerMap[userId].towerX !== undefined) {
+                    const zoneMin = state.playerIndex * canvas.width;
+                    const zoneMax = zoneMin + canvas.width;
+                    if (state.towerX < zoneMin || state.towerX > zoneMax) {
+                        state.towerX = playerMap[userId].towerX;
+                        state.mapBombs = [];
+                        state.walls = [];
+                        state.bounceBullets = [];
+                    }
+                }
                 if (state.isHost && missingUids.length > 0) {
                     updateDoc(roomRef, { playerOrder: orderedUids }).catch(console.error);
                 }
@@ -3332,11 +3540,31 @@
                     }
                     
                     if (data.status === 'playing' && state.isPaused) {
+                        clearUpgradeTimer();
                         state.wave = data.wave;
+                        state.waveSpawned = data.waveSpawned !== undefined ? data.waveSpawned : 0;
+                        if (data.waveTotal !== undefined) state.waveTotal = data.waveTotal;
                         state.waveTransitioning = false;
                         document.getElementById('upgradeModal').classList.add('hidden');
                         state.isPaused = false; lastTime = performance.now();
                         updateUI();
+                    }
+
+                    // 若原房主因逾時未動作被剃除，由順位第一位存活玩家無縫接手房主權限
+                    if (data.hostId === userId && !state.isHost) {
+                        state.isHost = true;
+                        if (data.playersHp) state.playersHp = { ...data.playersHp };
+                        if (data.score !== undefined) state.score = data.score;
+                        if (data.wave !== undefined) state.wave = data.wave;
+                        if (data.waveSpawned !== undefined) state.waveSpawned = data.waveSpawned;
+                        if (data.waveTotal !== undefined) state.waveTotal = data.waveTotal;
+                        state.waveTransitioning = false;
+                        showToast('👑 原房主逾時離線，您已自動接任新房主！');
+                        if (state.coopSubMode === 'shared') {
+                            startSharedRtdbSync();
+                        } else {
+                            hostSyncLoop();
+                        }
                     }
                     
                     if (data.status === 'gameover' && state.isPlaying) gameOver();
@@ -3347,6 +3575,7 @@
         function startCoopGame(playersData) {
             isCoopCanvasMode = true;
             resize();
+            clearUpgradeTimer();
             state.isPlaying = true; state.isPaused = false;
             state.score = 0; state.wave = 1; state.waveSpawned = 0; 
             let pCount = state.players ? state.players.length : 1;
@@ -3400,6 +3629,7 @@
         function startSingleGame() {
             isCoopCanvasMode = false;
             resize();
+            clearUpgradeTimer();
             stopTutorialAnim();
             cleanupRtdbSync();
 
@@ -3477,6 +3707,7 @@
         function startTutorialGame(startStage = 0) {
             isCoopCanvasMode = false;
             resize();
+            clearUpgradeTimer();
             stopTutorialAnim();
             cleanupRtdbSync();
 
@@ -3495,11 +3726,11 @@
 
             state.tutorialStage = validStage;
             state.tutorialKills = 0;
-            state.tutorialGoal = 10;
+            state.tutorialGoal = isReducedTutorialStage(validStage) ? 5 : 10;
             state.score = 0;
             state.level = 1;
-            state.maxHp = 3;
-            state.hp = 3;
+            state.maxHp = 10;
+            state.hp = 10;
             state.timeElapsed = 0;
 
             state.unlockedWeapons = [TUTORIAL_WEAPONS[validStage]];
@@ -3556,6 +3787,7 @@
             document.getElementById('tacticalMenu').classList.remove('flex');
             state.tacticalOpen = false;
 
+            state.maxHp = 10;
             state.hp = state.maxHp;
             state.isDead = false;
             state.tutorialKills = 0;
@@ -3616,6 +3848,7 @@
 
             const wId = TUTORIAL_WEAPONS[state.tutorialStage];
             const info = TUTORIAL_INFO[wId] || { icon: '🎮', title: WEAPONS[wId]?.name || '', action: WEAPONS[wId]?.tip || '', desc: '' };
+            state.tutorialGoal = isReducedTutorialStage(state.tutorialStage) ? 5 : 10;
 
             const caseBanner = document.getElementById('tbCaseBanner');
             if (wId === 'typing') {
@@ -3659,6 +3892,7 @@
         function backToMenu() {
             state.isPlaying = false;
             state.placingTower = false;
+            clearUpgradeTimer();
             isCoopCanvasMode = false;
             resize();
             stopTutorialAnim();
@@ -3674,6 +3908,7 @@
             
             // 如果瀏覽器攔截 reload 導致按鈕無效，這段安全備案會強行將所有畫面隱藏並叫出主選單
             setTimeout(() => {
+                try { sessionStorage.removeItem('kd_kick_msg'); } catch (e) {}
                 document.getElementById('gameOverModal').classList.add('hidden');
                 document.getElementById('certificateModal').classList.add('hidden');
                 document.getElementById('tutorialBriefingModal').classList.add('hidden');
