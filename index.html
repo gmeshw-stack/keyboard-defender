@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- 鍵鼠防衛戰 - 檔案管理特訓 -->
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
@@ -139,12 +140,12 @@
                         <div><b class="text-teal-400">光牆</b>: 左鍵拖曳畫線</div>
                         <div><b class="text-sky-400">滾輪</b>: 滑動滾輪</div>
                         <div><b class="text-rose-500">剪下</b>: Ctrl+X (X斬)</div>
-                        <div><b class="text-indigo-400">複製</b>: Ctrl+C (護罩)</div>
+                        <div><b class="text-indigo-400">複製</b>: Ctrl+C (C字旋刃)</div>
                         <div><b class="text-fuchsia-400">貼上</b>: 按住Ctrl+V</div>
                         <div><b class="text-cyan-400">反射</b>: 左鍵連點(反彈)</div>
                         <div><b class="text-indigo-300">休眠</b>: 空白鍵(暫停)</div>
                         <div><b class="text-green-400">重整</b>: @(全擊退)</div>
-                        <div><b class="text-red-400">刪除</b>: Delete(點殺)</div>
+                        <div><b class="text-red-400">刪除</b>: Delete(自動刪除)</div>
                         <div><b class="text-amber-500">執行</b>: Enter(直擊光束)</div>
                         <div><b class="text-slate-400">選單</b>: 右鍵(戰術榴彈)</div>
                     </div>
@@ -521,15 +522,15 @@
             'machinegun': { id: 'machinegun', name: '機槍', short: '機槍', tip: '【按住左鍵】連續掃射。', color: '#facc15', upgrades: [{ id: 'mg_speed', name: '射速提升', desc: '射擊加快', max: 4 }, { id: 'mg_pierce', name: '穿甲彈', desc: '穿透敵人', max: 3 }, { id: 'mg_scatter', name: '散射機槍', desc: '增加子彈', max: 3 }] },
             'laserwall': { id: 'laserwall', name: '雷射牆', short: '光牆', tip: '【按住左鍵拖曳】畫出阻擋並傷害敵人的光牆。', color: '#14b8a6', upgrades: [{ id: 'wall_time', name: '持久電池', desc: '存續延長', max: 3 }, { id: 'wall_dmg', name: '高能電網', desc: '傷害提升', max: 4 }, { id: 'wall_stun', name: '致盲光牆', desc: '觸碰暈眩', max: 3 }] },
             'bomb': { id: 'bomb', name: '拖曳炸彈', short: '炸彈', tip: '【按住左鍵拖曳】放開投擲炸彈。', color: '#f97316', upgrades: [{ id: 'bomb_radius', name: '大當量', desc: '範圍傷害增加', max: 4 }, { id: 'bomb_fire', name: '燃燒地帶', desc: '留下燃燒區', max: 3 }, { id: 'bomb_cluster', name: '集束炸彈', desc: '分裂追蹤', max: 4 }] },
-            'typing': { id: 'typing', name: '字母爆彈', short: '爆彈', tip: '【鍵盤打字】輸入場上字母引發大範圍爆炸。', color: '#a855f7', upgrades: [{ id: 'type_dmg', name: '超頻鍵入', desc: '傷害提升', max: 5 }, { id: 'type_heal', name: '吸血程式', desc: '機率補血', max: 3 }, { id: 'type_aoe', name: '語法擴張', desc: '範圍擴大', max: 3 }] },
+            'typing': { id: 'typing', name: '字母爆彈', short: '爆彈', tip: '【鍵盤打字】輸入場上字母引發超大範圍爆炸。', color: '#a855f7', upgrades: [{ id: 'type_dmg', name: '超頻鍵入', desc: '傷害提升', max: 5 }, { id: 'type_heal', name: '吸血程式', desc: '機率補血', max: 3 }, { id: 'type_aoe', name: '語法擴張', desc: '爆炸範圍再大幅擴大', max: 3 }] },
             'scroll': { id: 'scroll', name: '滾輪風暴', short: '滾輪', tip: '【滑鼠滾輪】以玩家為中心釋放向外擴散的衝擊波。', color: '#0ea5e9', upgrades: [{ id: 'scroll_size', name: '風暴擴張', desc: '範圍變大', max: 4 }, { id: 'scroll_dmg', name: '強烈氣旋', desc: '傷害提升', max: 4 }, { id: 'scroll_push', name: '排風系統', desc: '擊退敵人', max: 3 }] },
             'ctrlx': { id: 'ctrlx', name: 'Ctrl+X 剪下', short: '剪下', tip: '【Ctrl+X】產生 X 字剪裁。', color: '#f43f5e', upgrades: [{ id: 'cut_size', name: '全畫面剪裁', desc: '範圍超大', max: 1 }, { id: 'cut_bleed', name: '資料碎裂', desc: '敵人流血', max: 3 }, { id: 'cut_steal', name: '竊取', desc: '分數機率提升', max: 3 }] },
-            'ctrlc': { id: 'ctrlc', name: 'Ctrl+C 複製', short: '複製', tip: '【Ctrl+C】產生絕對毀滅保護罩，觸碰者死。', color: '#6366f1', upgrades: [{ id: 'copy_dur', name: '長期備份', desc: '時間延長', max: 3 }, { id: 'copy_reflect', name: '惡意反彈', desc: '反彈增加', max: 4 }, { id: 'copy_heal', name: '還原點', desc: '機率補血', max: 3 }] },
+            'ctrlc': { id: 'ctrlc', name: 'Ctrl+C 複製', short: '複製', tip: '【Ctrl+C】召喚 C 字旋刃繞著防禦塔旋轉並向外擴散斬擊！', color: '#6366f1', upgrades: [{ id: 'copy_count', name: '多重備份', desc: '同時召喚更多 C 字旋刃', max: 3 }, { id: 'copy_size', name: '巨量複製', desc: 'C 字體積與傷害大幅提升', max: 4 }, { id: 'copy_spin', name: '高速快取', desc: '旋轉時間延長且冷卻縮短', max: 3 }] },
             'ctrlv': { id: 'ctrlv', name: 'Ctrl+V 貼上', short: '貼上', tip: '【按住 Ctrl+V】產生 V 字收縮斬。', color: '#d946ef', upgrades: [{ id: 'paste_size', name: '巨量貼上', desc: '初始範圍大', max: 3 }, { id: 'paste_dmg', name: '覆寫資料', desc: '傷害提升', max: 5 }, { id: 'paste_stun', name: '格式錯誤', desc: '命中暈眩', max: 3 }] },
             'bounce': { id: 'bounce', name: '雙擊反射彈', short: '反射', tip: '【左鍵連點兩次】發射會在畫面邊緣反彈的高能子彈。', color: '#06b6d4', upgrades: [{ id: 'bounce_dmg', name: '高能彈頭', desc: '傷害大幅提升', max: 5 }, { id: 'bounce_life', name: '彈性材質', desc: '存活延長', max: 3 }, { id: 'bounce_cd', name: '快速填裝', desc: '冷卻縮短', max: 4 }] },
             'space': { id: 'space', name: '空白鍵 休眠', short: '休眠', tip: '【空白鍵】發動，強制全畫面敵人暫停並損失一半生命！', color: '#8b5cf6', upgrades: [{ id: 'space_time', name: '深度睡眠', desc: '暈眩延長', max: 3 }, { id: 'space_heal', name: '系統維護', desc: '機率補血', max: 3 }, { id: 'space_cd', name: '高效排程', desc: '冷卻縮短', max: 4 }] },
             'at': { id: 'at', name: '@ 重新整理', short: '@重整', tip: '【@】(Shift+2) 將全場擊退！', color: '#22c55e', upgrades: [{ id: 'at_dmg', name: '暴力重整', desc: '傷害提升', max: 4 }, { id: 'at_heal', name: '記憶體釋放', desc: '補血機率', max: 3 }, { id: 'at_stun', name: '載入延遲', desc: '擊退暈眩', max: 3 }] },
-            'del': { id: 'del', name: 'Delete 刪除', short: '刪除', tip: '【Delete】將游標處的檔案強制單點刪除。', color: '#ef4444', upgrades: [{ id: 'del_dmg', name: '深度刪除', desc: '大幅提升單體傷害', max: 5 }, { id: 'del_aoe', name: '批次刪除', desc: '產生小範圍爆炸', max: 3 }, { id: 'del_cd', name: '快取清除', desc: '冷卻縮短', max: 4 }] },
+            'del': { id: 'del', name: 'Delete 刪除', short: '刪除', tip: '【Delete】無需瞄準，按下直接自動鎖定場上敵人強制單點刪除！', color: '#ef4444', upgrades: [{ id: 'del_dmg', name: '深度刪除', desc: '大幅提升單體傷害', max: 5 }, { id: 'del_aoe', name: '批次刪除', desc: '產生小範圍爆炸', max: 3 }, { id: 'del_cd', name: '快取清除', desc: '冷卻縮短', max: 4 }] },
             'enter': { id: 'enter', name: 'Enter 執行', short: '執行', tip: '【Enter】從主機發射毀滅性直擊光束到游標。', color: '#f59e0b', upgrades: [{ id: 'enter_dmg', name: '高壓執行', desc: '傷害大幅提升', max: 5 }, { id: 'enter_width', name: '寬頻光束', desc: '光束變寬', max: 3 }, { id: 'enter_stun', name: '系統停擺', desc: '命中暈眩', max: 3 }] },
             'select': { id: 'select', name: '戰術選單', short: '選單', tip: '【滑鼠右鍵】開啟選單，左鍵選擇發射三種不同效果的戰術榴彈。', color: '#94a3b8', upgrades: [{ id: 'sel_dmg', name: '穿甲彈頭', desc: '穿甲榴彈傷害大幅提升', max: 5 }, { id: 'sel_aoe', name: '高爆炸藥', desc: '破片榴彈範圍提升', max: 4 }, { id: 'sel_stun', name: '強效閃光', desc: '閃光榴彈暈眩延長', max: 3 }] }
         };
@@ -566,12 +567,12 @@
             typing: { icon: '⌨️', title: '字母爆彈', action: '⌨️ 看紫色球上的英文字母，按鍵盤引爆！', desc: '平常電腦：用鍵盤打出英文字母和注音！' },
             scroll: { icon: '🌀', title: '滾輪風暴', action: '🖱️ 上下滾動滑鼠中間的「滾輪」！', desc: '平常電腦：轉動滾輪可以把網頁上下捲動！' },
             ctrlx: { icon: '✂️', title: 'Ctrl + X 剪下斬', action: '⌨️ 左下角 [Ctrl] 按住 + 按 [X]！', desc: '平常電腦：像拿剪刀把選起來的東西「剪下來」搬走！' },
-            ctrlc: { icon: '🛡️', title: 'Ctrl + C 複製護罩', action: '⌨️ 左下角 [Ctrl] 按住 + 按 [C]！', desc: '平常電腦：把選起來的文字或圖片「複製」一份！' },
+            ctrlc: { icon: '🌀', title: 'Ctrl + C 複製旋刃', action: '⌨️ 左下角 [Ctrl] 按住 + 按 [C]，發射旋轉 C 字！', desc: '平常電腦：把選起來的文字或圖片「複製」一份！' },
             ctrlv: { icon: '📋', title: 'Ctrl + V 貼上斬', action: '⌨️ 左下角 [Ctrl] 按住 + 按 [V]！', desc: '平常電腦：把剛剛剪下或複製的東西「貼出來」！' },
             bounce: { icon: '⚡', title: '雙擊反射彈', action: '🖱️ 滑鼠「左鍵」快速連點兩下（嗒嗒）！', desc: '平常電腦：左鍵快點兩下可以打開資料夾或程式！' },
             space: { icon: '⏸️', title: '空白鍵 休眠', action: '⌨️ 按下鍵盤最下面長長的「空白鍵」！', desc: '平常電腦：打字空一格，看影片按空白鍵還能暫停喔！' },
             at: { icon: '🔄', title: '@ 重新整理', action: '⌨️ 按住左邊 [Shift] 不放 + 按上面 [2 @]！', desc: '平常電腦：打 Email 信箱時一定會用到小老鼠「@」符號！' },
-            del: { icon: '🗑️', title: 'Delete 刪除', action: '⌨️ 滑鼠指著壞蛋，按右邊的 [Delete / Del] 鍵！', desc: '平常電腦：把不要的壞檔案丟進垃圾桶刪掉！' },
+            del: { icon: '🗑️', title: 'Delete 刪除', action: '⌨️ 不用瞄準！直接按右邊的 [Delete / Del] 自動刪除壞蛋！', desc: '平常電腦：把不要的壞檔案丟進垃圾桶刪掉！' },
             enter: { icon: '🚀', title: 'Enter 執行光束', action: '⌨️ 滑鼠瞄準壞蛋，按下大顆的 [Enter] 鍵！', desc: '平常電腦：打完字換下一行，或是按下「確定執行」！' },
             select: { icon: '🎯', title: '右鍵 戰術選單', action: '🖱️ 先按「右鍵」開選單，再用「左鍵」點榴彈！', desc: '平常電腦：按滑鼠右鍵會跳出功能小選單！' }
         };
@@ -1086,7 +1087,7 @@
                             ac.fillStyle = '#fff'; ac.font = 'bold 22px monospace'; ac.textAlign = 'center'; ac.textBaseline = 'middle';
                             ac.fillText(demoChar, 435, ty);
                         } else {
-                            drawMiniBoom(ac, 435, ty, (t - 0.45) / 0.5, '#a855f7', 50);
+                            drawMiniBoom(ac, 435, ty, (t - 0.45) / 0.5, '#a855f7', 78);
                         }
                         drawMiniEnemy(ac, 470, ty - 28, { dead: exploded });
                         drawMiniEnemy(ac, 470, ty + 28, { dead: exploded });
@@ -1114,24 +1115,57 @@
                         }
                     }
                     else if (wId === 'ctrlc') {
-                        const pressed = t > 0.25 && t < 0.6;
+                        const pressed = t > 0.2 && t < 0.55;
                         drawFullKeyboard(ac, {
                             highlightIds: ['LCtrl', 'C'],
                             pressed,
                             color: '#818cf8',
                             pulsePhase: t,
-                            caption: '左下角 [Ctrl] + [C] 打開保護罩！',
+                            caption: '左下角 [Ctrl] + [C] 發射旋轉 C 字！',
                             captionColor: '#c7d2fe'
                         });
-                        drawMiniTower(ac, 390, ty);
-                        if (t > 0.25) {
-                            ac.fillStyle = 'rgba(99, 102, 241, 0.22)'; ac.strokeStyle = '#6366f1'; ac.lineWidth = 4;
-                            ac.beginPath(); ac.arc(390, ty, 48, 0, Math.PI * 2); ac.fill(); ac.stroke();
+                        const centerTx = 395;
+                        drawMiniTower(ac, centerTx, ty);
+                        const active = t > 0.2;
+                        const cp = active ? (t - 0.2) / 0.8 : 0;
+                        const hit = active && cp > 0.46;
+                        drawMiniEnemy(ac, 458, ty - 16, { dead: hit });
+                        if (active) {
+                            const orbitR = 18 + cp * 75;
+                            const orbitAng = -Math.PI / 2 + cp * Math.PI * 3.2;
+                            const cx = centerTx + Math.cos(orbitAng) * orbitR;
+                            const cy = ty + Math.sin(orbitAng) * orbitR;
+
+                            // 螺旋向外軌跡提示虛線
+                            ac.save();
+                            ac.strokeStyle = 'rgba(129, 140, 248, 0.3)';
+                            ac.lineWidth = 1.5;
+                            ac.setLineDash([4, 4]);
+                            ac.beginPath();
+                            ac.arc(centerTx, ty, orbitR, 0, Math.PI * 2);
+                            ac.stroke();
+                            ac.restore();
+
+                            // 旋轉向外移動的發光 C 字
+                            ac.save();
+                            ac.translate(cx, cy);
+                            ac.rotate(cp * Math.PI * 5);
+                            ac.lineCap = 'round';
+                            ac.strokeStyle = '#6366f1';
+                            ac.lineWidth = 6;
+                            ac.shadowColor = '#818cf8';
+                            ac.shadowBlur = 12;
+                            ac.beginPath();
+                            ac.arc(0, 0, 15, 0.28 * Math.PI, 1.72 * Math.PI);
+                            ac.stroke();
+                            ac.strokeStyle = '#e0e7ff';
+                            ac.lineWidth = 2.2;
+                            ac.beginPath();
+                            ac.arc(0, 0, 15, 0.28 * Math.PI, 1.72 * Math.PI);
+                            ac.stroke();
+                            ac.restore();
                         }
-                        const ex = 505 - t * 105;
-                        const hit = ex <= 442 && t > 0.25;
-                        drawMiniEnemy(ac, ex, ty, { dead: hit });
-                        if (hit) drawMiniBoom(ac, 438, ty, Math.min(1, (t - 0.5) / 0.4), '#818cf8', 32);
+                        if (hit) drawMiniBoom(ac, 458, ty - 16, Math.min(1, (cp - 0.46) / 0.4), '#818cf8', 34);
                     }
                     else if (wId === 'ctrlv') {
                         const pressed = t > 0.2 && t < 0.8;
@@ -1197,18 +1231,27 @@
                             pressed,
                             color: '#f87171',
                             pulsePhase: t,
-                            caption: '在右邊找到發光的 [Delete / Del] 鍵！',
+                            caption: '不用動滑鼠！按右邊發光的 [Del] 自動刪除！',
                             captionColor: '#fecaca'
                         });
                         drawMiniTower(ac, tx, ty);
                         const zapped = t > 0.45;
                         drawMiniEnemy(ac, 460, ty, { dead: zapped });
-                        if (zapped && t < 0.75) {
+                        if (!zapped) {
+                            // 自動鎖定準星效果（無需滑鼠游標）
+                            ac.save();
+                            ac.strokeStyle = '#f87171';
+                            ac.lineWidth = 2;
+                            ac.setLineDash([4, 3]);
+                            ac.beginPath();
+                            ac.arc(460, ty, 22 + Math.sin(t * Math.PI * 8) * 3, 0, Math.PI * 2);
+                            ac.stroke();
+                            ac.restore();
+                        } else if (t < 0.75) {
                             ac.strokeStyle = '#ef4444'; ac.lineWidth = 4;
                             ac.beginPath(); ac.moveTo(tx, ty); ac.lineTo(460, ty); ac.stroke();
                             drawMiniBoom(ac, 460, ty, (t - 0.45) / 0.3, '#ef4444', 32);
                         }
-                        drawMiniCursor(ac, 460, ty);
                     }
                     else if (wId === 'enter') {
                         const pressed = t > 0.35 && t < 0.7;
@@ -1250,7 +1293,7 @@
             upgradesPending: 0, inUpgradeSession: false,
             tutorialStage: 0, tutorialKills: 0, tutorialGoal: 10, tutorialCase: 'lower',
             
-            enemies: [], mapBombs: [], particles: [], bullets: [], walls: [], vweapons: [], beams: [], shield: null, rings: [], bounceBullets: [], grenades: [],
+            enemies: [], mapBombs: [], particles: [], bullets: [], walls: [], vweapons: [], cweapons: [], beams: [], shield: null, rings: [], bounceBullets: [], grenades: [],
             spawnRate: 3000, lastSpawnTime: 0, lastBombSpawnTime: 0, timeElapsed: 0,
             
             unlockedWeapons: ['laser'],
@@ -1569,6 +1612,60 @@
                 ctx.shadowBlur = 0;
             }
         }
+
+        // Ctrl+C：繞著玩家防禦塔旋轉並向外擴散移動的 C 字旋刃
+        class CWeapon {
+            constructor(cx, cy, startAngle, size, dmg, maxLife, angularSpeed, radialSpeed, visualOnly = false) {
+                this.cx = cx;
+                this.cy = cy;
+                this.angle = startAngle;
+                this.orbitRadius = 35;
+                this.size = size;
+                this.dmg = dmg;
+                this.life = maxLife;
+                this.maxLife = maxLife;
+                this.angularSpeed = angularSpeed;
+                this.radialSpeed = radialSpeed;
+                this.selfSpin = startAngle;
+                this.visualOnly = visualOnly;
+                this.hitIds = new Map();
+                this.x = cx + Math.cos(this.angle) * this.orbitRadius;
+                this.y = cy + Math.sin(this.angle) * this.orbitRadius;
+            }
+            update(dt) {
+                const sec = dt / 1000;
+                this.life -= dt;
+                this.angle += this.angularSpeed * sec;
+                this.orbitRadius += this.radialSpeed * sec;
+                this.selfSpin += (this.angularSpeed * 1.6) * sec;
+                this.x = this.cx + Math.cos(this.angle) * this.orbitRadius;
+                this.y = this.cy + Math.sin(this.angle) * this.orbitRadius;
+            }
+            draw(ctx) {
+                const alpha = Math.max(0, Math.min(1, this.life / 400));
+                ctx.save();
+                ctx.globalAlpha = alpha;
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.selfSpin);
+                ctx.lineCap = 'round';
+                // 外層電光紫藍 C 字旋刃
+                ctx.strokeStyle = '#6366f1';
+                ctx.lineWidth = Math.max(8, this.size * 0.32);
+                ctx.shadowColor = '#818cf8';
+                ctx.shadowBlur = 18;
+                ctx.beginPath();
+                ctx.arc(0, 0, this.size, 0.28 * Math.PI, 1.72 * Math.PI);
+                ctx.stroke();
+                // 內層高亮核心 C 字
+                ctx.strokeStyle = '#e0e7ff';
+                ctx.lineWidth = Math.max(3, this.size * 0.12);
+                ctx.shadowBlur = 6;
+                ctx.beginPath();
+                ctx.arc(0, 0, this.size, 0.28 * Math.PI, 1.72 * Math.PI);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
         
         class Beam {
             constructor(x1, y1, x2, y2, width, color) {
@@ -1603,6 +1700,16 @@
             update(dt) { this.pulse += dt * 0.005; }
             draw(ctx) {
                 ctx.save(); ctx.translate(this.x, this.y);
+                // 顯示字母爆彈目前的大範圍爆炸預覽圈（隨語法擴張升級同步變大）
+                const blastR = 380 + getWeaponUpgLevel('typing', 'type_aoe') * 140;
+                ctx.save();
+                ctx.globalAlpha = state.mode === 'tutorial' ? 0.07 : 0.16;
+                ctx.strokeStyle = '#c084fc';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([8, 8]);
+                ctx.beginPath(); ctx.arc(0, 0, blastR, 0, Math.PI * 2); ctx.stroke();
+                ctx.restore();
+
                 ctx.shadowColor = this.color; ctx.shadowBlur = 15 + Math.sin(this.pulse) * 10;
                 ctx.beginPath(); ctx.arc(0, 0, this.radius, 0, Math.PI*2);
                 ctx.fillStyle = '#3b0764'; ctx.fill(); ctx.strokeStyle = this.color; ctx.lineWidth = 3; ctx.stroke();
@@ -2235,6 +2342,13 @@
                 state.beams.push(new Beam(ev.x - w/2, ev.y - h/2, ev.x + w/2, ev.y + h/2, 12, '#f43f5e'));
                 state.beams.push(new Beam(ev.x - w/2, ev.y + h/2, ev.x + w/2, ev.y - h/2, 12, '#f43f5e'));
                 playSound('laser');
+            } else if (ev.fxType === 'ctrlc') {
+                const cnt = ev.count || 1;
+                for (let i = 0; i < cnt; i++) {
+                    const sAng = (Math.PI * 2 / cnt) * i;
+                    state.cweapons.push(new CWeapon(ev.cx, ev.cy, sAng, ev.size || 28, 0, ev.maxLife || 4000, ev.angularSpeed || 4.2, ev.radialSpeed || 105, true));
+                }
+                playSound('wave');
             } else if (ev.fxType === 'ctrlv') {
                 state.vweapons.push(new VWeapon(ev.x, ev.y, ev.size || 200, 0, false, ev.tx, ev.ty, true));
                 playSound('laser');
@@ -2623,7 +2737,7 @@
             if (state.unlockedWeapons.includes('del')) checkCD('del', state.lastDelTime, getCD(8000 - getWeaponUpgLevel('del','del_cd')*1000));
             if (state.unlockedWeapons.includes('enter')) checkCD('enter', state.lastEnterTime, getCD(18000));
             if (state.unlockedWeapons.includes('ctrlx')) checkCD('ctrlx', state.lastCtrlXTime, getCD(10000));
-            if (state.unlockedWeapons.includes('ctrlc')) checkCD('ctrlc', state.lastCtrlCTime, getCD(60000));
+            if (state.unlockedWeapons.includes('ctrlc')) checkCD('ctrlc', state.lastCtrlCTime, getCD(9000 - getWeaponUpgLevel('ctrlc','copy_spin')*1500));
             if (state.unlockedWeapons.includes('ctrlv')) checkCD('ctrlv', state.lastCtrlVTime, getCD(8000));
             if (state.unlockedWeapons.includes('scroll')) checkCD('scroll', state.lastScrollTime, getCD(1000));
             if (state.unlockedWeapons.includes('bounce')) checkCD('bounce', state.lastBounceTime, getCD(3000 - getWeaponUpgLevel('bounce','bounce_cd')*500));
@@ -2780,6 +2894,7 @@
                 for (let i = state.rings.length - 1; i >= 0; i--) { let r = state.rings[i]; if (!r) continue; r.update(dt); r.draw(ctx); if (r.life <= 0) state.rings.splice(i, 1); }
                 for (let i = state.walls.length - 1; i >= 0; i--) { let w = state.walls[i]; if (!w) continue; w.update(dt); w.draw(ctx); if (w.life <= 0) state.walls.splice(i, 1); }
                 for (let i = state.vweapons.length - 1; i >= 0; i--) { let vw = state.vweapons[i]; if (!vw) continue; vw.update(dt); vw.draw(ctx); if (vw.size <= 0) state.vweapons.splice(i, 1); }
+                for (let i = state.cweapons.length - 1; i >= 0; i--) { let cw = state.cweapons[i]; if (!cw) continue; cw.update(dt); cw.draw(ctx); if (cw.life <= 0) state.cweapons.splice(i, 1); }
                 for (let i = state.beams.length - 1; i >= 0; i--) { let b = state.beams[i]; if (!b) continue; b.update(dt); b.draw(ctx); if (b.life <= 0) state.beams.splice(i, 1); }
                 for (let i = state.grenades.length - 1; i >= 0; i--) { let g = state.grenades[i]; if (!g) continue; g.update(dt); g.draw(ctx); if (g.life <= 0) state.grenades.splice(i, 1); }
 
@@ -2923,7 +3038,7 @@
 
                     // V字斬碰撞 (修正為精準的V字線段判定)
                     state.vweapons.forEach(vw => {
-                        if (vw.visualOnly) return;
+                        if (vw.visualOnly || enemy.hp <= 0) return;
                         if (!vw.hitIds.has(enemy.id)) {
                             let dist1 = distPointToSegment(enemy.x, enemy.y, vw.x - vw.size/2, vw.y - vw.size, vw.x, vw.y);
                             let dist2 = distPointToSegment(enemy.x, enemy.y, vw.x, vw.y, vw.x + vw.size/2, vw.y - vw.size);
@@ -2934,6 +3049,22 @@
                             }
                         }
                     });
+
+                    // C字旋刃碰撞 (繞塔旋轉向外擴散斬擊)
+                    state.cweapons.forEach(cw => {
+                        if (cw.visualOnly || enemy.hp <= 0) return;
+                        let hitR = cw.size + Math.max(8, cw.size * 0.18) + enemy.width / 2;
+                        if (Math.hypot(enemy.x - cw.x, enemy.y - cw.y) < hitR) {
+                            let lastHit = cw.hitIds.get(enemy.id) || -9999;
+                            if (state.timeElapsed - lastHit > 350) {
+                                cw.hitIds.set(enemy.id, state.timeElapsed);
+                                createExplosion(enemy.x, enemy.y, '#818cf8', 6);
+                                playSound('laser');
+                                enemy.takeDamage(cw.dmg);
+                            }
+                        }
+                    });
+                    if (enemy.hp <= 0) continue;
                     
                     if (state.mode === 'coop') {
                         if (enemy.x >= getCameraX() - 40 && enemy.x <= getCameraX() + canvas.width + 40) {
@@ -2988,6 +3119,7 @@
                 state.mapBombs.forEach(mb => mb.draw(ctx));
                 state.particles.forEach(p => p.draw(ctx));
                 state.rings.forEach(r => r.draw(ctx));
+                state.cweapons.forEach(cw => cw.draw(ctx));
                 state.enemies.forEach(e => { if (e.x >= getCameraX() - 40 && e.x <= getCameraX() + canvas.width + 40) e.draw(ctx); });
                 drawTower();
                 ctx.restore();
@@ -3428,6 +3560,7 @@
                         state.towerX = playerMap[userId].towerX;
                         state.mapBombs = [];
                         state.walls = [];
+                        state.cweapons = [];
                         state.bounceBullets = [];
                     }
                 }
@@ -3595,7 +3728,7 @@
                 state.players.forEach(uid => state.playersHp[uid] = 3);
             }
             
-            state.enemies = []; state.particles = []; state.shield = null; state.bullets = []; state.walls = []; state.vweapons = []; state.beams = []; state.rings = []; state.bounceBullets = []; state.grenades = []; state.mapBombs = [];
+            state.enemies = []; state.particles = []; state.shield = null; state.bullets = []; state.walls = []; state.vweapons = []; state.cweapons = []; state.beams = []; state.rings = []; state.bounceBullets = []; state.grenades = []; state.mapBombs = [];
             
             state.placingTower = true;
             state.towerPlaced = false;
@@ -3665,6 +3798,7 @@
             state.bullets = [];
             state.walls = [];
             state.vweapons = [];
+            state.cweapons = [];
             state.beams = [];
             state.shield = null;
             state.rings = [];
@@ -3743,6 +3877,7 @@
             state.bullets = [];
             state.walls = [];
             state.vweapons = [];
+            state.cweapons = [];
             state.beams = [];
             state.shield = null;
             state.rings = [];
@@ -3801,6 +3936,7 @@
             state.bullets = [];
             state.walls = [];
             state.vweapons = [];
+            state.cweapons = [];
             state.beams = [];
             state.shield = null;
             state.rings = [];
@@ -3966,9 +4102,11 @@
                 for (let i = 0; i < state.mapBombs.length; i++) {
                     if (state.mapBombs[i].word === e.key) {
                         let mb = state.mapBombs[i];
-                        let r = 200 + getWeaponUpgLevel('typing','type_aoe')*80;
+                        let r = 380 + getWeaponUpgLevel('typing','type_aoe')*140;
                         let dmg = 15 + getWeaponUpgLevel('typing','type_dmg')*10;
-                        createExplosion(mb.x, mb.y, '#a855f7', 30); playSound('destroy');
+                        createExplosion(mb.x, mb.y, '#a855f7', 55);
+                        state.rings.push(new WaveRing(mb.x, mb.y, r, '#a855f7'));
+                        playSound('destroy');
                         
                         if (getWeaponUpgLevel('typing','type_heal') > 0 && Math.random() < 0.3) {
                             if (state.mode === 'coop') sendCoopAction('heal_tower', {uid: userId, amt:1});
@@ -4048,22 +4186,22 @@
             }
             
             // Delete (單點強制刪除)
+            // Delete (自動鎖定單點強制刪除，無需滑鼠瞄準)
             if ((e.code === 'Delete' || e.key === 'Backspace') && state.unlockedWeapons.includes('del')) {
                 e.preventDefault();
                 let cd = getCD(8000 - getWeaponUpgLevel('del','del_cd')*1000);
                 if (performance.now() - state.lastDelTime > cd || state.lastDelTime === 0) {
-                    state.lastDelTime = performance.now(); playSound('destroy');
-                    
                     let target = null; let minDist = Infinity;
                     const minX = getCameraX();
                     const maxX = minX + canvas.width;
                     state.enemies.forEach(en => {
                         if (state.mode === 'coop' && (en.x < minX || en.x > maxX)) return;
-                        let d = Math.hypot(en.x - state.mouseX, en.y - state.mouseY);
+                        let d = Math.hypot(en.x - state.towerX, en.y - state.towerY);
                         if (d < minDist) { target = en; minDist = d; }
                     });
                     
                     if (target) {
+                        state.lastDelTime = performance.now(); playSound('destroy');
                         createExplosion(target.x, target.y, '#ef4444', 30);
                         state.beams.push(new Beam(state.towerX, state.towerY, target.x, target.y, 4, '#ef4444'));
                         if (state.mode === 'coop' && state.coopSubMode === 'shared') {
@@ -4075,9 +4213,9 @@
                         else target.takeDamage(dmg);
                         
                         if (getWeaponUpgLevel('del','del_aoe') > 0) {
-                            let r = 100;
+                            let r = 100 + getWeaponUpgLevel('del','del_aoe')*30;
                             if (state.mode === 'coop') sendCoopAction('bomb', {x:target.x, y:target.y, r:r, dmg:dmg/2});
-                            else state.enemies.forEach(en => { if (en!==target && Math.hypot(en.x-target.x, en.y-target.y) < r) en.takeDamage(dmg/2); });
+                            else state.enemies.slice().forEach(en => { if (en!==target && Math.hypot(en.x-target.x, en.y-target.y) < r) en.takeDamage(dmg/2); });
                         }
                     }
                 }
@@ -4151,12 +4289,28 @@
                 }
                 else if (e.key.toLowerCase() === 'c' && state.unlockedWeapons.includes('ctrlc')) {
                     e.preventDefault();
-                    let cd = getCD(60000);
+                    let spinLvl = getWeaponUpgLevel('ctrlc','copy_spin');
+                    let cd = getCD(9000 - spinLvl * 1500);
                     if (performance.now() - state.lastCtrlCTime > cd || state.lastCtrlCTime === 0) {
                         state.lastCtrlCTime = performance.now(); playSound('wave');
-                        let life = 4000 + getWeaponUpgLevel('ctrlc','copy_dur') * 2000;
-                        let reflect = getWeaponUpgLevel('ctrlc','copy_reflect') > 0 ? 5 + getWeaponUpgLevel('ctrlc','copy_reflect')*5 : 0;
-                        state.shield = { life: life, maxLife: life, radius: 120, reflect: reflect, update(dt) { this.life -= dt; } };
+                        let count = 1 + getWeaponUpgLevel('ctrlc','copy_count');
+                        let sizeLvl = getWeaponUpgLevel('ctrlc','copy_size');
+                        let size = 28 + sizeLvl * 10;
+                        let dmg = 18 + sizeLvl * 12;
+                        let maxLife = 4000 + spinLvl * 1000;
+                        let angularSpeed = 4.2 + spinLvl * 0.7;
+                        let radialSpeed = 105 + sizeLvl * 10;
+                        for (let i = 0; i < count; i++) {
+                            let startAngle = (Math.PI * 2 / count) * i;
+                            state.cweapons.push(new CWeapon(state.towerX, state.towerY, startAngle, size, dmg, maxLife, angularSpeed, radialSpeed));
+                        }
+                        if (state.mode === 'coop' && state.coopSubMode === 'shared') {
+                            sendSharedFx('ctrlc', {
+                                cx: Math.round(state.towerX),
+                                cy: Math.round(state.towerY),
+                                count, size, maxLife, angularSpeed, radialSpeed
+                            });
+                        }
                     }
                 }
                 else if (e.key.toLowerCase() === 'v' && state.unlockedWeapons.includes('ctrlv')) {
@@ -4434,7 +4588,7 @@
             state.unlockedWeapons = [TUTORIAL_WEAPONS[state.tutorialStage]];
             
             // 清空場上殘留的敵人和特效
-            state.bullets.length = 0; state.walls.length = 0; state.grenades.length = 0; state.vweapons.length = 0; state.bounceBullets.length = 0; state.beams.length = 0; state.shield = null; state.mapBombs.length = 0; state.enemies.length = 0;
+            state.bullets.length = 0; state.walls.length = 0; state.grenades.length = 0; state.vweapons.length = 0; state.cweapons.length = 0; state.bounceBullets.length = 0; state.beams.length = 0; state.shield = null; state.mapBombs.length = 0; state.enemies.length = 0;
             
             state.isPaused = false;
             state.lastSpawnTime = performance.now();
@@ -4470,3 +4624,4 @@
     </script>
 </body>
 </html>
+<!-- End of Game -->
