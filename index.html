@@ -1313,6 +1313,7 @@
             remotePlayers: {},
             waveTransitioning: false,
             upgradeTimerInterval: null,
+            upgradeStartedAt: 0,
             upgradeDeadline: 0,
             upgradeTimeoutHandled: false
         };
@@ -2548,17 +2549,28 @@
 
         async function hostSyncLoop() {
             if (!state.isPlaying || !state.isHost || state.coopSubMode === 'shared') return;
+            if (state.isPaused || state.waveTransitioning) {
+                setTimeout(hostSyncLoop, 150);
+                return;
+            }
+            const isWaveDone = (state.waveSpawned >= state.waveTotal && state.enemies.length === 0 && !state.placingTower);
+            if (isWaveDone) state.waveTransitioning = true;
             const serialized = JSON.stringify(state.enemies.map(e => [e.id, Math.round(e.x), Math.round(e.y), Math.round(e.hp), e.maxHp, e.stunTime > 0 ? 1 : 0]));
-            await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomId), {
-                enemiesStr: serialized,
-                mainHp: state.mainHp,
-                playersHp: state.playersHp,
-                score: state.score,
-                wave: state.wave,
-                waveSpawned: state.waveSpawned,
-                waveTotal: state.waveTotal,
-                status: (state.waveSpawned >= state.waveTotal && state.enemies.length === 0 && !state.placingTower) ? 'upgrading' : (state.placingTower ? 'placing' : 'playing')
-            });
+            try {
+                await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomId), {
+                    enemiesStr: serialized,
+                    mainHp: state.mainHp,
+                    playersHp: state.playersHp,
+                    score: state.score,
+                    wave: state.wave,
+                    waveSpawned: state.waveSpawned,
+                    waveTotal: state.waveTotal,
+                    status: isWaveDone ? 'upgrading' : (state.placingTower ? 'placing' : 'playing')
+                });
+            } catch (err) {
+                if (isWaveDone) state.waveTransitioning = false;
+                console.error(err);
+            }
             setTimeout(hostSyncLoop, 150);
         }
 
@@ -3135,6 +3147,7 @@
                 clearInterval(state.upgradeTimerInterval);
                 state.upgradeTimerInterval = null;
             }
+            state.upgradeStartedAt = 0;
             state.upgradeDeadline = 0;
             state.upgradeTimeoutHandled = false;
             const banner = document.getElementById('upgradeTimerBanner');
@@ -3245,17 +3258,21 @@
         function startCoopUpgradeTimer() {
             clearUpgradeTimer();
             const DURATION_MS = 180000; // 3 分鐘 (180秒)
-            state.upgradeDeadline = performance.now() + DURATION_MS;
+            const startedAt = Date.now();
+            state.upgradeStartedAt = startedAt;
+            state.upgradeDeadline = startedAt + DURATION_MS;
             state.upgradeTimeoutHandled = false;
             const banner = document.getElementById('upgradeTimerBanner');
             if (banner) banner.classList.remove('hidden');
 
             const updateTick = () => {
-                if (!state.isPlaying || state.mode !== 'coop' || !state.isPaused) {
+                if (!state.isPlaying || state.mode !== 'coop' || !state.isPaused || state.upgradeStartedAt <= 0 || state.upgradeDeadline <= 0) {
                     clearUpgradeTimer();
                     return;
                 }
-                const remMs = state.upgradeDeadline - performance.now();
+                const now = Date.now();
+                const elapsedMs = now - state.upgradeStartedAt;
+                const remMs = state.upgradeDeadline - now;
                 const remSec = Math.max(0, Math.ceil(remMs / 1000));
                 const mins = String(Math.floor(remSec / 60)).padStart(2, '0');
                 const secs = String(remSec % 60).padStart(2, '0');
@@ -3275,20 +3292,23 @@
                         : `⏱️ 選擇時限倒數：${mins}:${secs}（時間到未動作將自動移出房間）`;
                 }
 
-                // 時間到執行防呆剃除（房主立即處理；若房主本身離線或未動作，3秒緩衝後由存活客戶端接手處理）
-                if (remMs <= 0 && !state.upgradeTimeoutHandled) {
-                    if (state.isHost || remMs <= -3000) {
+                // 必須確實經過完整 3 分鐘 (180,000ms) 後才執行防呆剃除（房主立即處理；若房主離線或未動作，3秒緩衝後由存活隊友接手）
+                if (elapsedMs >= DURATION_MS && remMs <= 0 && !state.upgradeTimeoutHandled) {
+                    if (state.isHost || elapsedMs >= DURATION_MS + 3000) {
                         state.upgradeTimeoutHandled = true;
                         enforceCoopUpgradeTimeout();
                     }
                 }
             };
 
-            updateTick();
             state.upgradeTimerInterval = setInterval(updateTick, 250);
+            updateTick();
         }
 
         function triggerLevelUp(isConsecutive = false) {
+            state.isPaused = true; playSound('levelup');
+            state.isDragging = false; state.isLeftMouseDown = false; state.ctrlVActive = false; hiddenInput.blur();
+
             // 單人模式1次，合作模式第二回合開始2次
             if (!isConsecutive) {
                 state.inUpgradeSession = true;
@@ -3300,9 +3320,6 @@
                     clearUpgradeTimer();
                 }
             }
-            
-            state.isPaused = true; playSound('levelup');
-            state.isDragging = false; state.isLeftMouseDown = false; state.ctrlVActive = false; hiddenInput.blur();
             
             const optionsContainer = document.getElementById('upgradeOptions');
             optionsContainer.innerHTML = '';
@@ -3520,8 +3537,8 @@
                 const data = snap.data();
                 const playerMap = data.players || {};
 
-                // 防呆剃除偵測：若自身已不在房間玩家名單中，立即顯示通知並退回主選單
-                if (!playerMap[userId]) {
+                // 防呆剃除偵測：遊戲進行中若自身已不在房間玩家名單中，立即顯示通知並退回主選單
+                if (state.isPlaying && data.status !== 'waiting' && !playerMap[userId]) {
                     handleKickedFromCoop('⚠️ 升級選擇超過 3 分鐘未動作，您已被系統移出房間！');
                     return;
                 }
