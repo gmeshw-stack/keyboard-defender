@@ -5,22 +5,69 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>鍵鼠防衛戰 - 檔案管理特訓</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com" defer></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
-        body {
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body {
+            width: 100vw;
+            height: 100vh;
             margin: 0;
             overflow: hidden;
-            font-family: 'Inter', 'Noto Sans TC', sans-serif;
+            font-family: 'Inter', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
             background-color: #0f172a;
+            color: #ffffff;
             user-select: none;
             -webkit-touch-callout: none;
             transition: background-color 0.15s ease;
         }
-        canvas {
+        #gameCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
             display: block;
             width: 100vw;
             height: 100vh;
+            z-index: 0;
+        }
+        #minimapCanvas { width: 100%; height: 44px; display: block; }
+        /* 內建核心防黑屏排版（即使外部 Tailwind CDN 被阻擋或斷網也能完整顯示主選單與介面） */
+        .hidden { display: none !important; }
+        .fixed { position: fixed; }
+        .absolute { position: absolute; }
+        .relative { position: relative; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .top-0 { top: 0; } .left-0 { left: 0; } .bottom-0 { bottom: 0; }
+        .top-3 { top: 0.75rem; } .top-6 { top: 1.5rem; } .top-20 { top: 5rem; } .top-24 { top: 6rem; }
+        .left-1\/2 { left: 50%; } .-translate-x-1\/2 { transform: translateX(-50%); }
+        .w-full { width: 100%; } .h-full { height: 100%; }
+        .z-0 { z-index: 0; } .z-10 { z-index: 10; } .z-40 { z-index: 40; } .z-50 { z-index: 50; }
+        .flex { display: flex; } .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; } .flex-1 { flex: 1 1 0%; }
+        .grid { display: grid; } .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); } .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .items-center { align-items: center; } .items-start { align-items: flex-start; } .items-end { align-items: flex-end; } .items-stretch { align-items: stretch; }
+        .justify-center { justify-content: center; } .justify-between { justify-content: space-between; } .justify-end { justify-content: flex-end; }
+        .gap-1 { gap: 0.25rem; } .gap-2 { gap: 0.5rem; } .gap-3 { gap: 0.75rem; } .gap-4 { gap: 1rem; } .gap-6 { gap: 1.5rem; } .gap-8 { gap: 2rem; }
+        .p-2 { padding: 0.5rem; } .p-3 { padding: 0.75rem; } .p-4 { padding: 1rem; } .p-6 { padding: 1.5rem; } .p-8 { padding: 2rem; }
+        .px-4 { padding-left: 1rem; padding-right: 1rem; } .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; } .px-8 { padding-left: 2rem; padding-right: 2rem; }
+        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; } .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; } .py-4 { padding-top: 1rem; padding-bottom: 1rem; } .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+        .m-0 { margin: 0; } .mt-auto { margin-top: auto; } .mb-auto { margin-bottom: auto; } .mx-auto { margin-left: auto; margin-right: auto; }
+        .max-w-4xl { max-width: 56rem; } .max-w-2xl { max-width: 42rem; } .max-w-xl { max-width: 36rem; } .max-w-lg { max-width: 32rem; } .max-w-md { max-width: 28rem; }
+        .max-h-64 { max-height: 16rem; } .overflow-y-auto { overflow-y: auto; } .overflow-hidden { overflow: hidden; }
+        .rounded-lg { border-radius: 0.5rem; } .rounded-xl { border-radius: 0.75rem; } .rounded-2xl { border-radius: 1rem; } .rounded-3xl { border-radius: 1.5rem; } .rounded-full { border-radius: 9999px; }
+        .border { border: 1px solid #475569; } .border-2 { border: 2px solid #475569; } .border-4 { border: 4px solid #eab308; }
+        .bg-slate-800 { background-color: #1e293b; } .bg-slate-900 { background-color: #0f172a; } .bg-slate-900\/90, .bg-slate-900\/95 { background-color: rgba(15, 23, 42, 0.92); }
+        .bg-slate-800\/80, .bg-slate-800\/95 { background-color: rgba(30, 41, 59, 0.9); } .bg-black\/80 { background-color: rgba(0, 0, 0, 0.82); } .bg-red-900\/95 { background-color: rgba(127, 29, 29, 0.95); }
+        .bg-green-600 { background-color: #16a34a; } .bg-emerald-600 { background-color: #059669; } .bg-blue-600 { background-color: #2563eb; } .bg-yellow-600 { background-color: #ca8a04; } .bg-purple-600 { background-color: #9333ea; } .bg-teal-600 { background-color: #0d9488; } .bg-red-600 { background-color: #dc2626; } .bg-slate-600 { background-color: #475569; }
+        .text-white { color: #ffffff; } .text-slate-900 { color: #0f172a; } .text-slate-300 { color: #cbd5e1; } .text-slate-400 { color: #94a3b8; }
+        .text-blue-400 { color: #60a5fa; } .text-yellow-400, .text-yellow-300 { color: #facc15; } .text-green-400, .text-emerald-400 { color: #4ade80; } .text-purple-400 { color: #c084fc; } .text-red-400, .text-red-500 { color: #f87171; }
+        .text-center { text-align: center; } .text-left { text-align: left; } .font-bold { font-weight: 700; } .font-black { font-weight: 900; }
+        .pointer-events-none { pointer-events: none; } .pointer-events-auto { pointer-events: auto; }
+        .opacity-0 { opacity: 0; } .opacity-50 { opacity: 0.5; } .cursor-pointer { cursor: pointer; } .cursor-not-allowed { cursor: not-allowed; }
+        button { cursor: pointer; border: none; }
+        @media (min-width: 768px) {
+            .md\:flex-row { flex-direction: row; }
+            .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
         #tbAnimCanvas {
             width: 100%;
@@ -38,6 +85,19 @@
             80% { transform: translate(3px, 2px) rotate(-1deg); }
         }
         .shake { animation: shake 0.3s; }
+        @keyframes mainHpAlertPop {
+            0% { opacity: 0; transform: translate(-50%, -18px) scale(0.85); }
+            15% { opacity: 1; transform: translate(-50%, 0) scale(1.06); }
+            82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
+        }
+        .main-hp-alert-show { animation: mainHpAlertPop 1.45s ease-out forwards; }
+        @keyframes mainHpHudPulse {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 rgba(239, 68, 68, 0); }
+            25% { transform: scale(1.1); box-shadow: 0 0 24px rgba(239, 68, 68, 0.9); border-color: #f87171; background-color: rgba(153, 27, 27, 0.9); }
+            60% { transform: scale(1.04); border-color: #ef4444; }
+        }
+        .main-hp-hud-pulse { animation: mainHpHudPulse 0.55s ease-out; }
         .upgrade-card:hover {
             box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
             transform: translateY(-5px);
@@ -57,6 +117,12 @@
 
     <!-- 遊戲畫布 -->
     <canvas id="gameCanvas"></canvas>
+
+    <!-- 主機扣血全畫面紅光特效與大型警示橫幅 -->
+    <div id="mainHpDamageOverlay" class="fixed inset-0 pointer-events-none z-40 opacity-0 transition-opacity duration-200" style="background: radial-gradient(circle at center, rgba(239,68,68,0.06) 35%, rgba(220,38,38,0.68) 100%); box-shadow: inset 0 0 90px rgba(239,68,68,0.95);"></div>
+    <div id="mainHpAlertBanner" class="fixed top-20 left-1/2 -translate-x-1/2 bg-gradient-to-r from-red-900/95 via-red-600/95 to-red-900/95 text-white px-7 py-3 rounded-full border-2 border-red-200 shadow-[0_0_30px_rgba(239,68,68,0.95)] z-50 font-black text-base md:text-xl tracking-wide pointer-events-none hidden whitespace-nowrap">
+        🚨 主機受到攻擊！主機血量下降！ 🚨
+    </div>
     
     <!-- 隱藏輸入框 -->
     <input type="text" id="hiddenInput" autocomplete="off">
@@ -123,7 +189,8 @@
             <!-- 左側說明 -->
             <div class="flex-1 text-left flex flex-col">
                 <h2 class="text-4xl font-black text-blue-400 mb-2">鍵鼠防衛戰</h2>
-                <h3 class="text-xl text-yellow-400 mb-4 font-bold">ROGUE-LIKE 檔案特訓</h3>
+                <h3 class="text-xl text-yellow-400 mb-1 font-bold">ROGUE-LIKE 檔案特訓</h3>
+                <p class="text-xs text-emerald-300/90 mb-3 font-semibold">✨ 更新摘要：多人塔受擊改扣主機血量＋受擊動畫｜第10關降速＆反射彈無上限｜修復主機前敵人卡住抖動</p>
                 <div class="text-slate-300 leading-relaxed bg-slate-900 p-4 rounded-xl border border-slate-700 flex-1 overflow-y-auto max-h-64">
                     <p class="mb-2">⚠️ 系統警告：大量垃圾檔案試圖癱瘓主機！</p>
                     <ul class="list-disc pl-5 space-y-2 text-sm mb-4">
@@ -368,14 +435,13 @@
     </div>
 
     <!-- Firebase 與遊戲主邏輯 -->
-    <script type="module">
+    <script>
         /** ====================
-         *  Firebase 引入與初始化 (Firestore + Realtime Database 雙引擎)
+         *  Firebase 引入與初始化 (非阻塞背景載入：斷網或本機防火牆阻擋時依然可秒開單人與闖關教學)
          *  ==================== */
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, addDoc, getDocs, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-        import { getDatabase, ref as dbRef, set as dbSet, push as dbPush, onValue, onChildAdded, remove as dbRemove, onDisconnect } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        let initializeApp, getAuth, signInAnonymously, signInWithCustomToken;
+        let getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection, addDoc, getDocs, serverTimestamp;
+        let getDatabase, dbRef, dbSet, dbPush, onValue, onChildAdded, dbRemove, onDisconnect;
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'def-keyboard-defense';
         const RTDB_URL = "https://keyboard-defender-default-rtdb.asia-southeast1.firebasedatabase.app/";
@@ -414,36 +480,78 @@
             }
         } catch (e) {}
 
-        try {
-            app = initializeApp(firebaseConfig);
-            db = getFirestore(app);
-            auth = getAuth(app);
+        (async function initFirebaseBackground() {
+            const withTimeout = (p, ms) => Promise.race([
+                p,
+                new Promise((_, rej) => setTimeout(() => rej(new Error('FIREBASE_TIMEOUT')), ms))
+            ]);
             try {
-                rtdb = getDatabase(app, RTDB_URL);
-            } catch (rtdbErr) {
-                console.warn("RTDB init skipped:", rtdbErr);
-                rtdb = null;
+                const [appMod, authMod, fsMod, dbMod] = await withTimeout(Promise.all([
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js"),
+                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js")
+                ]), 6000);
+
+                initializeApp = appMod.initializeApp;
+                getAuth = authMod.getAuth;
+                signInAnonymously = authMod.signInAnonymously;
+                signInWithCustomToken = authMod.signInWithCustomToken;
+
+                getFirestore = fsMod.getFirestore;
+                doc = fsMod.doc;
+                getDoc = fsMod.getDoc;
+                setDoc = fsMod.setDoc;
+                updateDoc = fsMod.updateDoc;
+                deleteDoc = fsMod.deleteDoc;
+                onSnapshot = fsMod.onSnapshot;
+                collection = fsMod.collection;
+                addDoc = fsMod.addDoc;
+                getDocs = fsMod.getDocs;
+                serverTimestamp = fsMod.serverTimestamp;
+
+                getDatabase = dbMod.getDatabase;
+                dbRef = dbMod.ref;
+                dbSet = dbMod.set;
+                dbPush = dbMod.push;
+                onValue = dbMod.onValue;
+                onChildAdded = dbMod.onChildAdded;
+                dbRemove = dbMod.remove;
+                onDisconnect = dbMod.onDisconnect;
+
+                app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                try {
+                    rtdb = getDatabase(app, RTDB_URL);
+                } catch (rtdbErr) {
+                    console.warn("RTDB init skipped:", rtdbErr);
+                    rtdb = null;
+                }
+
+                const token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+                if (token) {
+                    await withTimeout(signInWithCustomToken(auth, token), 6000);
+                } else {
+                    await withTimeout(signInAnonymously(auth), 6000);
+                }
+                userId = auth.currentUser.uid;
+                isFirebaseReady = true;
+                document.getElementById('authStatus').innerText = '連線成功！系統就緒。';
+                document.getElementById('authStatus').classList.replace('text-yellow-400', 'text-green-400');
+                document.getElementById('btnHost').disabled = false;
+                document.getElementById('btnHost').classList.remove('opacity-50', 'cursor-not-allowed');
+                document.getElementById('btnJoin').disabled = false;
+                document.getElementById('btnJoin').classList.remove('opacity-50', 'cursor-not-allowed');
+            } catch (e) {
+                console.warn("Firebase init skipped (offline or local restriction):", e);
+                const statusEl = document.getElementById('authStatus');
+                if (statusEl) {
+                    statusEl.innerText = '單機模式就緒（僅開放闖關教學與單人防禦）';
+                    statusEl.classList.replace('text-yellow-400', 'text-red-400');
+                }
             }
-            
-            const token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
-            if (token) {
-                await signInWithCustomToken(auth, token);
-            } else {
-                await signInAnonymously(auth);
-            }
-            userId = auth.currentUser.uid;
-            isFirebaseReady = true;
-            document.getElementById('authStatus').innerText = '連線成功！系統就緒。';
-            document.getElementById('authStatus').classList.replace('text-yellow-400', 'text-green-400');
-            document.getElementById('btnHost').disabled = false;
-            document.getElementById('btnHost').classList.remove('opacity-50', 'cursor-not-allowed');
-            document.getElementById('btnJoin').disabled = false;
-            document.getElementById('btnJoin').classList.remove('opacity-50', 'cursor-not-allowed');
-        } catch (e) {
-            console.error("Firebase init failed", e);
-            document.getElementById('authStatus').innerText = '連線失敗，僅開放單人/闖關模式。';
-            document.getElementById('authStatus').classList.replace('text-yellow-400', 'text-red-400');
-        }
+        })();
 
         /** ====================
          *  音效系統
@@ -522,7 +630,7 @@
             'machinegun': { id: 'machinegun', name: '機槍', short: '機槍', tip: '【按住左鍵】連續掃射。', color: '#facc15', upgrades: [{ id: 'mg_speed', name: '射速提升', desc: '射擊加快', max: 4 }, { id: 'mg_pierce', name: '穿甲彈', desc: '穿透敵人', max: 3 }, { id: 'mg_scatter', name: '散射機槍', desc: '增加子彈', max: 3 }] },
             'laserwall': { id: 'laserwall', name: '雷射牆', short: '光牆', tip: '【按住左鍵拖曳】畫出阻擋並傷害敵人的光牆。', color: '#14b8a6', upgrades: [{ id: 'wall_time', name: '持久電池', desc: '存續延長', max: 3 }, { id: 'wall_dmg', name: '高能電網', desc: '傷害提升', max: 4 }, { id: 'wall_stun', name: '致盲光牆', desc: '觸碰暈眩', max: 3 }] },
             'bomb': { id: 'bomb', name: '拖曳炸彈', short: '炸彈', tip: '【按住左鍵拖曳】放開投擲炸彈。', color: '#f97316', upgrades: [{ id: 'bomb_radius', name: '大當量', desc: '範圍傷害增加', max: 4 }, { id: 'bomb_fire', name: '燃燒地帶', desc: '留下燃燒區', max: 3 }, { id: 'bomb_cluster', name: '集束炸彈', desc: '分裂追蹤', max: 4 }] },
-            'typing': { id: 'typing', name: '字母爆彈', short: '爆彈', tip: '【鍵盤打字】輸入場上字母引發超大範圍爆炸。', color: '#a855f7', upgrades: [{ id: 'type_dmg', name: '超頻鍵入', desc: '傷害提升', max: 5 }, { id: 'type_heal', name: '吸血程式', desc: '機率補血', max: 3 }, { id: 'type_aoe', name: '語法擴張', desc: '爆炸範圍再大幅擴大', max: 3 }] },
+            'typing': { id: 'typing', name: '字母爆彈', short: '爆彈', tip: '【鍵盤打字】輸入場上字母引發超大當量爆炸。', color: '#a855f7', upgrades: [{ id: 'type_dmg', name: '超頻鍵入', desc: '傷害提升', max: 5 }, { id: 'type_heal', name: '吸血程式', desc: '機率補血', max: 3 }, { id: 'type_aoe', name: '語法擴張', desc: '爆炸範圍再大幅擴大', max: 3 }] },
             'scroll': { id: 'scroll', name: '滾輪風暴', short: '滾輪', tip: '【滑鼠滾輪】以玩家為中心釋放向外擴散的衝擊波。', color: '#0ea5e9', upgrades: [{ id: 'scroll_size', name: '風暴擴張', desc: '範圍變大', max: 4 }, { id: 'scroll_dmg', name: '強烈氣旋', desc: '傷害提升', max: 4 }, { id: 'scroll_push', name: '排風系統', desc: '擊退敵人', max: 3 }] },
             'ctrlx': { id: 'ctrlx', name: 'Ctrl+X 剪下', short: '剪下', tip: '【Ctrl+X】產生 X 字剪裁。', color: '#f43f5e', upgrades: [{ id: 'cut_size', name: '全畫面剪裁', desc: '範圍超大', max: 1 }, { id: 'cut_bleed', name: '資料碎裂', desc: '敵人流血', max: 3 }, { id: 'cut_steal', name: '竊取', desc: '分數機率提升', max: 3 }] },
             'ctrlc': { id: 'ctrlc', name: 'Ctrl+C 複製', short: '複製', tip: '【Ctrl+C】召喚 C 字旋刃繞著防禦塔旋轉並向外擴散斬擊！', color: '#6366f1', upgrades: [{ id: 'copy_count', name: '多重備份', desc: '同時召喚更多 C 字旋刃', max: 3 }, { id: 'copy_size', name: '巨量複製', desc: 'C 字體積與傷害大幅提升', max: 4 }, { id: 'copy_spin', name: '高速快取', desc: '旋轉時間延長且冷卻縮短', max: 3 }] },
@@ -553,10 +661,10 @@
         const TYPING_UPPER = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
         const TYPING_LOWER = "abcdefghijklmnopqrstuvwxyz".split("");
 
-        // 判斷是否為需要降低敵方數量與速度的闖關教學關卡：第 5 關 (typing 文字) 與 第 15 關 (select 選單)
+        // 判斷是否為需要降低敵方數量與速度的闖關教學關卡：第 5 關 (typing 文字)、第 10 關 (bounce 反射彈) 與 第 15 關 (select 選單)
         function isReducedTutorialStage(stageIdx = state.tutorialStage) {
             const wId = TUTORIAL_WEAPONS[stageIdx];
-            return wId === 'typing' || wId === 'select';
+            return wId === 'typing' || wId === 'bounce' || wId === 'select';
         }
 
         const TUTORIAL_INFO = {
@@ -1315,7 +1423,11 @@
             upgradeTimerInterval: null,
             upgradeStartedAt: 0,
             upgradeDeadline: 0,
-            upgradeTimeoutHandled: false
+            upgradeTimeoutHandled: false,
+            mainHpFlashTimer: 0,
+            mainHpShakeTimer: 0,
+            lastMainHit: null,
+            lastSeenMainHitTs: 0
         };
         
         const COOP_PLAYER_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ec4899', '#06b6d4', '#a855f7'];
@@ -1562,7 +1674,8 @@
                 this.visualOnly = visualOnly;
             }
             update(dt, maxX, gameHeight, minX = 0) {
-                this.x += this.vx * (dt/1000); this.y += this.vy * (dt/1000); this.life -= dt;
+                this.x += this.vx * (dt/1000); this.y += this.vy * (dt/1000);
+                if (this.life !== Infinity) this.life -= dt;
                 if (this.x < minX) { this.x = minX; this.vx *= -1; }
                 if (this.x > maxX) { this.x = maxX; this.vx *= -1; }
                 if (this.y < 0) { this.y = 0; this.vy *= -1; }
@@ -1701,7 +1814,7 @@
             update(dt) { this.pulse += dt * 0.005; }
             draw(ctx) {
                 ctx.save(); ctx.translate(this.x, this.y);
-                // 顯示字母爆彈目前的大範圍爆炸預覽圈（隨語法擴張升級同步變大）
+                // 顯示字母爆彈目前的大當量爆炸預覽圈（隨語法擴張升級同步變大）
                 const blastR = 380 + getWeaponUpgLevel('typing', 'type_aoe') * 140;
                 ctx.save();
                 ctx.globalAlpha = state.mode === 'tutorial' ? 0.07 : 0.16;
@@ -1781,6 +1894,9 @@
                 }
                 
                 this.serverX = this.x; this.serverY = this.y;
+                this.nearMainTimer = 0;
+                this.stuckTimer = 0;
+                this.lastProgressX = this.x;
             }
             update(dt) {
                 let isEndgameRush = false;
@@ -1789,6 +1905,7 @@
                     if (rem > 0 && rem <= 5) isEndgameRush = true;
                 }
                 this.isRushing = isEndgameRush;
+                const mainX = state.mode === 'coop' ? (getGameWidth() - 50) : canvas.width;
 
                 if (state.mode === 'single' || state.mode === 'tutorial' || state.isHost) {
                     if (this.dotDmg > 0 && this.hp > 0) {
@@ -1801,6 +1918,18 @@
                         }
                     }
 
+                    // 合作模式防卡死：接近主機前過久自動解除暈眩，避免在主機前無限抖動卡關
+                    if (state.mode === 'coop') {
+                        if (this.x >= mainX - 95) {
+                            this.nearMainTimer += dt;
+                            if (this.nearMainTimer > 1800) {
+                                this.stunTime = 0;
+                            }
+                        } else {
+                            this.nearMainTimer = 0;
+                        }
+                    }
+
                     if (this.stunTime > 0) {
                         this.stunTime -= dt/1000;
                     } else {
@@ -1809,13 +1938,25 @@
                         if (this.inAura) speedMult *= 0.4;
                         
                         if (state.mode === 'coop') {
-                            // 確保合作模式敵人永遠向右推進，不會反向迷路
+                            // 確保合作模式敵人永遠向右推進，不會反向迷路或卡住
                             this.vx = Math.max(0.35, Math.abs(this.vx));
                             let rushMult = isEndgameRush ? 2.8 : 1.0;
                             let stepX = this.vx * Math.max(0.25, speedMult) * rushMult;
                             if (isEndgameRush) stepX = Math.max(2.2, stepX);
+                            if (this.nearMainTimer > 1800) stepX = Math.max(3.5, stepX);
                             this.x = Math.max(-45, this.x + stepX);
                             this.y += this.vy * Math.max(0.25, speedMult) * (isEndgameRush ? 1.5 : 1.0);
+
+                            if (this.x - this.lastProgressX < 1) {
+                                this.stuckTimer += dt;
+                                if (this.stuckTimer > 1200) {
+                                    this.x += 8;
+                                    this.stuckTimer = 0;
+                                }
+                            } else {
+                                this.stuckTimer = 0;
+                                this.lastProgressX = this.x;
+                            }
 
                             if (this.y < 60) { this.y = 60; this.vy = Math.abs(this.vy); }
                             if (this.y > canvas.height - 60) { this.y = canvas.height - 60; this.vy = -Math.abs(this.vy); }
@@ -1827,13 +1968,16 @@
                                 this.vy = (Math.random() - 0.5) * this.vx * 1.2;
                             }
                         } else {
-                            this.x += this.vx * Math.max(0.2, speedMult); 
+                            this.x += this.vx * Math.max(0.2, speedMult);
                             this.y += this.vy * Math.max(0.2, speedMult);
                         }
                     }
                     this.serverX = this.x; this.serverY = this.y;
                 } else {
-                    this.x += (this.serverX - this.x) * 0.35;
+                    // 隊友端同步：接近主機時只往前不往回拉，徹底消除主機前抖動
+                    if (this.serverX >= this.x || this.x < mainX - 95) {
+                        this.x += (this.serverX - this.x) * 0.35;
+                    }
                     this.y += (this.serverY - this.y) * 0.35;
                     if (this.stunTime > 0) this.stunTime -= dt/1000;
                 }
@@ -1842,8 +1986,8 @@
                 if (Math.random() < state.passives.crit * 0.15) { amt *= 2; createExplosion(this.x, this.y, '#60a5fa', 5); }
                 
                 this.hp -= amt;
-                if (this.hp <= 0 && this.hp + amt > 0) {
-                    removeEnemyLocally(this); 
+                if (this.hp <= 0) {
+                    removeEnemyLocally(this);
                 }
                 
                 if (state.mode === 'coop' && !state.isHost) {
@@ -1955,11 +2099,6 @@
                 const pColor = COOP_PLAYER_COLORS[idx % COOP_PLAYER_COLORS.length];
                 const rp = state.remotePlayers[uid];
                 const pData = state.playersData ? state.playersData[uid] : null;
-                const pHp = (state.playersHp && state.playersHp[uid] !== undefined)
-                    ? state.playersHp[uid]
-                    : (pData && pData.hp !== undefined ? pData.hp : 3);
-                if (pHp <= 0) return;
-
                 let targetTx = (rp && rp.tx !== undefined) ? rp.tx : (pData && pData.towerX !== undefined ? pData.towerX : canvas.width / 2);
                 let targetTy = (rp && rp.ty !== undefined) ? rp.ty : (pData && pData.towerY !== undefined ? pData.towerY : canvas.height / 2);
                 let targetMx = (rp && rp.x !== undefined) ? rp.x : targetTx;
@@ -1975,7 +2114,7 @@
                 }
 
                 const isPlaced = (rp && rp.placed) || (pData && pData.towerX !== undefined) || !isPlacingPhase;
-                const tagLabel = `P${idx + 1} ${'♥'.repeat(Math.max(0, pHp))}`;
+                const tagLabel = `P${idx + 1}`;
 
                 if (isPlacingPhase && !isPlaced) {
                     ctx.save();
@@ -2138,13 +2277,12 @@
                 let alive = true;
 
                 if (isMe) {
-                    alive = !state.isDead && state.hp > 0;
+                    alive = true;
                     if (state.towerPlaced || !state.placingTower) {
                         tx = state.towerX; ty = state.towerY; placed = true;
                     }
                 } else {
-                    const pHp = (state.playersHp && state.playersHp[uid] !== undefined) ? state.playersHp[uid] : (p && p.hp !== undefined ? p.hp : 3);
-                    alive = pHp > 0;
+                    alive = true;
                     if (rp && rp.tx !== undefined && (rp.placed || !state.placingTower)) {
                         tx = rp.tx; ty = rp.ty; placed = true;
                     } else if (p && p.towerX !== undefined && p.towerY !== undefined) {
@@ -2179,8 +2317,8 @@
                 mapCtx.restore();
             });
 
-            // 5. 繪製最右側主機位置
-            mapCtx.fillStyle = '#facc15';
+            // 5. 繪製最右側主機位置（主機扣血時閃爍紅光警示）
+            mapCtx.fillStyle = state.mainHpFlashTimer > 0 ? '#ef4444' : '#facc15';
             mapCtx.fillRect(playW, 0, serverW, mh);
             mapCtx.fillStyle = '#0f172a';
             mapCtx.font = 'bold 9px sans-serif';
@@ -2235,22 +2373,26 @@
             } else if (action.type === 'refresh') {
                 const minX = action.data.minX !== undefined ? action.data.minX : 0;
                 const maxX = action.data.maxX !== undefined ? action.data.maxX : getGameWidth();
+                const mainSafeX = getGameWidth() - 130;
                 state.enemies.slice().forEach(e => {
                     if (e.x >= minX && e.x <= maxX) {
-                        let zStart = Math.floor(Math.max(0, e.x) / canvas.width) * canvas.width;
-                        e.x = Math.max(zStart + 15, e.x - action.data.push);
+                        if (e.x < mainSafeX) {
+                            let zStart = Math.floor(Math.max(0, e.x) / canvas.width) * canvas.width;
+                            e.x = Math.max(zStart + 15, e.x - action.data.push);
+                        }
                         e.takeDamage(action.data.dmg);
-                        if (action.data.stun > 0) e.stunTime = Math.max(e.stunTime, action.data.stun);
+                        if (action.data.stun > 0 && e.x < mainSafeX) e.stunTime = Math.max(e.stunTime, action.data.stun);
                     }
                 });
             } else if (action.type === 'bomb' || action.type === 'scroll') {
+                const mainSafeX = getGameWidth() - 130;
                 state.enemies.slice().forEach(en => {
                     if (Math.hypot(en.x - action.data.x, en.y - action.data.y) < action.data.r) {
                         en.takeDamage(action.data.dmg);
-                        if (action.data.push > 0) {
+                        if (action.data.push > 0 && en.x < mainSafeX) {
                             let zStart = Math.floor(Math.max(0, en.x) / canvas.width) * canvas.width;
                             let angle = Math.atan2(en.y - action.data.y, en.x - action.data.x);
-                            en.x = Math.max(zStart + 15, en.x + Math.cos(angle) * action.data.push);
+                            en.x = Math.max(zStart + 15, Math.min(mainSafeX, en.x + Math.cos(angle) * action.data.push));
                             en.y = Math.max(60, Math.min(canvas.height - 60, en.y + Math.sin(angle) * action.data.push));
                         }
                     }
@@ -2269,14 +2411,9 @@
                     }
                 });
             } else if (action.type === 'heal_tower') {
-                let uid = action.data.uid;
-                if (state.playersHp && state.playersHp[uid] !== undefined && state.playersHp[uid] > 0) {
-                    state.playersHp[uid] = Math.min(3, state.playersHp[uid] + action.data.amt);
-                    if (uid === userId) {
-                        state.hp = state.playersHp[uid];
-                        updateUI();
-                    }
-                }
+                // 合作模式改為共用主機血量，所有補血效果直接恢復主機血量
+                state.mainHp = Math.min(20, state.mainHp + (action.data.amt || 1));
+                updateUI();
             }
         }
 
@@ -2428,11 +2565,13 @@
 
                 const sharedHostLoop = () => {
                     if (!state.isPlaying || !state.isHost || state.coopSubMode !== 'shared') return;
-                    const serialized = JSON.stringify(state.enemies.map(e => [e.id, Math.round(e.x), Math.round(e.y), Math.round(e.hp), e.maxHp, e.stunTime > 0 ? 1 : 0]));
+                    state.enemies = state.enemies.filter(e => e && e.hp > 0 && !Number.isNaN(e.x) && !Number.isNaN(e.y));
+                    const serialized = JSON.stringify(state.enemies.map(e => [e.id, Math.round(e.x), Math.round(e.y), Math.max(1, Math.ceil(e.hp)), e.maxHp, e.stunTime > 0 ? 1 : 0]));
                     dbSet(dbRef(rtdb, `${roomPath}/state`), {
                         e: serialized,
                         mHp: state.mainHp,
                         pHp: state.playersHp,
+                        hit: state.lastMainHit || null,
                         sc: state.score,
                         w: state.wave,
                         ws: state.waveSpawned,
@@ -2463,27 +2602,24 @@
                     if (sData.sc !== undefined && sData.sc > state.score) state.score = sData.sc;
 
                     if (sData.mHp !== undefined && state.mainHp !== sData.mHp) {
-                        if (sData.mHp < state.mainHp) {
-                            playSound('hurt');
-                            createExplosion(getGameWidth() - 40, canvas.height / 2, '#facc15', 50);
-                        }
+                        const isDrop = sData.mHp < state.mainHp;
                         state.mainHp = sData.mHp;
+                        if (isDrop) {
+                            const h = sData.hit;
+                            if (h && h.ts && h.ts !== state.lastSeenMainHitTs) {
+                                state.lastSeenMainHitTs = h.ts;
+                                triggerMainHpHitEffect(h.x, h.y, h.from === 'tower' ? '🚨 防禦塔遭受攻擊！主機血量下降！' : '🚨 敵人撞擊主機！主機血量下降！');
+                            } else {
+                                triggerMainHpHitEffect(getGameWidth() - 40, canvas.height / 2, '🚨 警報！主機血量下降！');
+                            }
+                        }
                         updateUI();
+                        if (state.mainHp <= 0) gameOver();
                     }
 
                     if (sData.pHp) {
                         state.playersHp = sData.pHp;
-                        const myHp = sData.pHp[userId];
-                        if (myHp !== undefined && state.hp !== myHp) {
-                            if (myHp < state.hp) {
-                                playSound('hurt');
-                                document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 300);
-                                createExplosion(state.towerX, state.towerY, '#f43f5e', 30);
-                            }
-                            state.hp = myHp;
-                            updateUI();
-                            if (state.hp <= 0) state.isDead = true;
-                        }
+                        state.isDead = false;
                         Object.keys(sData.pHp).forEach(uid => {
                             if (state.playersData[uid]) state.playersData[uid].hp = sData.pHp[uid];
                         });
@@ -2553,14 +2689,16 @@
                 setTimeout(hostSyncLoop, 150);
                 return;
             }
+            state.enemies = state.enemies.filter(e => e && e.hp > 0 && !Number.isNaN(e.x) && !Number.isNaN(e.y));
             const isWaveDone = (state.waveSpawned >= state.waveTotal && state.enemies.length === 0 && !state.placingTower);
             if (isWaveDone) state.waveTransitioning = true;
-            const serialized = JSON.stringify(state.enemies.map(e => [e.id, Math.round(e.x), Math.round(e.y), Math.round(e.hp), e.maxHp, e.stunTime > 0 ? 1 : 0]));
+            const serialized = JSON.stringify(state.enemies.map(e => [e.id, Math.round(e.x), Math.round(e.y), Math.max(1, Math.ceil(e.hp)), e.maxHp, e.stunTime > 0 ? 1 : 0]));
             try {
                 await updateDoc(doc(db, 'artifacts', appId, 'public', 'data', 'rooms', state.roomId), {
                     enemiesStr: serialized,
                     mainHp: state.mainHp,
                     playersHp: state.playersHp,
+                    lastMainHit: state.lastMainHit || null,
                     score: state.score,
                     wave: state.wave,
                     waveSpawned: state.waveSpawned,
@@ -2647,12 +2785,87 @@
             
             const hpContainer = document.getElementById('hpContainer');
             hpContainer.innerHTML = '';
-            for (let i = 1; i <= state.maxHp; i++) {
-                const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-                svg.setAttribute('viewBox', '0 0 24 24');
-                svg.setAttribute('class', `heart w-6 h-6 md:w-8 md:h-8 text-red-500 fill-current ${i > state.hp ? 'lost' : ''}`);
-                svg.innerHTML = `<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>`;
-                hpContainer.appendChild(svg);
+            if (state.mode === 'coop') {
+                const pct = Math.max(0, Math.min(100, (state.mainHp / 20) * 100));
+                const barColor = state.mainHp <= 6 ? 'bg-red-500' : (state.mainHp <= 12 ? 'bg-amber-400' : 'bg-emerald-400');
+                hpContainer.innerHTML = `
+                    <div class="flex flex-col items-end gap-1 min-w-[155px]">
+                        <div class="flex items-center gap-1.5 text-sm md:text-base font-black text-red-300">
+                            <span>🖥️ 共用主機血量</span>
+                            <span class="text-white text-lg font-mono">${state.mainHp}</span>
+                            <span class="text-slate-400 text-xs">/ 20</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-900 rounded-full overflow-hidden border border-slate-600">
+                            <div class="h-full ${barColor} transition-all duration-300" style="width:${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                for (let i = 1; i <= state.maxHp; i++) {
+                    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                    svg.setAttribute('viewBox', '0 0 24 24');
+                    svg.setAttribute('class', `heart w-6 h-6 md:w-8 md:h-8 text-red-500 fill-current ${i > state.hp ? 'lost' : ''}`);
+                    svg.innerHTML = `<path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>`;
+                    hpContainer.appendChild(svg);
+                }
+            }
+        }
+
+        let mainHpOverlayTimer = null;
+        let mainHpBannerTimer = null;
+        function triggerMainHpHitEffect(hitX, hitY, reasonText = '🚨 主機血量下降！') {
+            playSound('hurt');
+            setTimeout(() => playSound('hurt'), 130);
+            state.mainHpFlashTimer = 950;
+            state.mainHpShakeTimer = 420;
+
+            document.body.classList.remove('shake');
+            void document.body.offsetWidth;
+            document.body.classList.add('shake');
+            setTimeout(() => document.body.classList.remove('shake'), 350);
+
+            const overlay = document.getElementById('mainHpDamageOverlay');
+            if (overlay) {
+                overlay.style.opacity = '1';
+                if (mainHpOverlayTimer) clearTimeout(mainHpOverlayTimer);
+                mainHpOverlayTimer = setTimeout(() => { overlay.style.opacity = '0'; }, 480);
+            }
+
+            const banner = document.getElementById('mainHpAlertBanner');
+            if (banner) {
+                banner.innerText = `${reasonText}（剩餘 ${state.mainHp} / 20）`;
+                banner.classList.remove('hidden', 'main-hp-alert-show');
+                void banner.offsetWidth;
+                banner.classList.add('main-hp-alert-show');
+                if (mainHpBannerTimer) clearTimeout(mainHpBannerTimer);
+                mainHpBannerTimer = setTimeout(() => {
+                    banner.classList.add('hidden');
+                    banner.classList.remove('main-hp-alert-show');
+                }, 1450);
+            }
+
+            const hpBox = document.getElementById('hpContainer');
+            if (hpBox) {
+                hpBox.classList.remove('main-hp-hud-pulse');
+                void hpBox.offsetWidth;
+                hpBox.classList.add('main-hp-hud-pulse');
+            }
+
+            const camX = getCameraX();
+            const mainX = getGameWidth() - 40;
+            if (camX + canvas.width >= mainX - 60) {
+                createExplosion(mainX, canvas.height / 2, '#ef4444', 45);
+                createExplosion(mainX, canvas.height / 2, '#facc15', 30);
+                state.rings.push(new WaveRing(mainX, canvas.height / 2, 220, '#ef4444'));
+                state.rings.push(new WaveRing(mainX, canvas.height / 2, 130, '#facc15'));
+            }
+            if (hitX !== undefined && hitY !== undefined && hitX >= camX - 60 && hitX <= camX + canvas.width + 60) {
+                createExplosion(hitX, hitY, '#ef4444', 35);
+                state.rings.push(new WaveRing(hitX, hitY, 150, '#ef4444'));
+                if (Math.abs(mainX - hitX) > 70) {
+                    const beamEndX = Math.min(mainX, camX + canvas.width);
+                    state.beams.push(new Beam(hitX, hitY, beamEndX, canvas.height / 2, 10, '#ef4444'));
+                }
             }
         }
 
@@ -2758,7 +2971,9 @@
 
         function gameLoop(timestamp) {
             if (!state.isPlaying) return;
-            const dt = timestamp - lastTime; lastTime = timestamp;
+            const dt = Math.max(0, Math.min(100, timestamp - lastTime)); lastTime = timestamp;
+            if (state.mainHpFlashTimer > 0) state.mainHpFlashTimer = Math.max(0, state.mainHpFlashTimer - dt);
+            if (state.mainHpShakeTimer > 0) state.mainHpShakeTimer = Math.max(0, state.mainHpShakeTimer - dt);
 
             if (state.placingTower) {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -2797,7 +3012,13 @@
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
                 
                 ctx.save();
-                ctx.translate(-getCameraX(), 0);
+                let shakeOffX = 0, shakeOffY = 0;
+                if (state.mainHpShakeTimer > 0) {
+                    const mag = (state.mainHpShakeTimer / 420) * 14;
+                    shakeOffX = (Math.random() - 0.5) * mag * 2;
+                    shakeOffY = (Math.random() - 0.5) * mag * 2;
+                }
+                ctx.translate(-getCameraX() + shakeOffX, shakeOffY);
                 if (state.mode === 'coop') {
                     ctx.beginPath(); ctx.rect(getCameraX(), 0, canvas.width, canvas.height); ctx.clip();
                 }
@@ -2852,9 +3073,10 @@
                     
                     if (state.passives.cloud > 0 && timestamp - state.lastCloudTime > 60000 && !state.isDead) {
                         state.lastCloudTime = timestamp;
-                        if (state.hp < state.maxHp) { 
-                            if (state.mode === 'coop') sendCoopAction('heal_tower', {uid: userId, amt: 1});
-                            else { state.hp++; updateUI(); }
+                        if (state.mode === 'coop') {
+                            if (state.mainHp < 20) sendCoopAction('heal_tower', {uid: userId, amt: 1});
+                        } else if (state.hp < state.maxHp) {
+                            state.hp++; updateUI();
                         }
                     }
                 }
@@ -2930,8 +3152,8 @@
                     bb.update(dt, maxBounceX, canvas.height, minBounceX);
                     bb.draw(ctx);
                     if (bb.life <= 0) { state.bounceBullets.splice(i, 1); continue; }
-                    for (let en of state.enemies) {
-                        if (en.contains(bb.x, bb.y)) {
+                    for (let en of state.enemies.slice()) {
+                        if (en.contains(bb.x, bb.y) || Math.hypot(en.x - bb.x, en.y - bb.y) < en.width / 2 + 8) {
                             let lastHit = bb.hitIds.get(en.id) || 0;
                             // 設定 0.5 秒 (500ms) 的命中冷卻，避免卡在敵人體內連續傷害
                             if (state.timeElapsed - lastHit > 500) {
@@ -2977,6 +3199,7 @@
                     }
                     enemy.inAura = inAnyAura;
                     enemy.update(dt);
+                    if (enemy.hp <= 0 || state.enemies.indexOf(enemy) === -1) continue;
                     
                     if (state.mode === 'single' || state.mode === 'tutorial') {
                         let distToTower = Math.hypot(enemy.x - state.towerX, enemy.y - state.towerY);
@@ -2984,42 +3207,50 @@
                             state.enemies.splice(i, 1); damageTowerSingle(); continue;
                         }
                     } else if (state.mode === 'coop' && state.isHost) {
-                        // 撞擊最終主機 (位於地圖最右側內緣)
+                        // 撞擊最終主機 (敵人前端觸碰主機邊緣即刻結算，杜絕卡在主機前抖動)
                         let mainX = getGameWidth() - 50;
-                        if (enemy.x >= mainX) {
+                        if (Number.isNaN(enemy.x) || enemy.x + enemy.width / 2 >= mainX) {
                             state.enemies.splice(i, 1);
-                            state.mainHp--;
+                            state.mainHp = Math.max(0, state.mainHp - 1);
+                            state.lastMainHit = { ts: Date.now(), x: Math.round(mainX), y: Math.round(enemy.y || canvas.height / 2), from: 'server' };
+                            triggerMainHpHitEffect(mainX, enemy.y || canvas.height / 2, '🚨 敵人撞擊主機！主機血量下降！');
+                            updateUI();
                             if (state.mainHp <= 0) gameOver();
                             continue;
                         }
                         
-                        // 撞擊個人防禦塔
+                        // 撞擊個人防禦塔（防禦塔不會消失，改扣共用主機血量並播放受擊動畫）
                         let hitTower = false;
-                        Object.keys(state.playersHp).forEach(uid => {
-                            if (state.playersHp[uid] > 0) {
-                                let p = state.playersData[uid];
-                                if (p && p.towerX !== undefined) {
-                                    if (Math.hypot(enemy.x - p.towerX, enemy.y - p.towerY) < towerR + enemy.width/2) {
-                                        hitTower = true;
-                                        let dodge = (p.passives && p.passives.dodge) ? p.passives.dodge * 0.1 : 0;
-                                        if (Math.random() >= dodge) {
-                                            state.playersHp[uid]--;
-                                            if (uid === userId) {
-                                                state.hp = state.playersHp[uid];
-                                                if (state.hp <= 0) state.isDead = true;
-                                                updateUI();
-                                            }
-                                            if (p.passives && p.passives.thorns) {
-                                                let dmg = p.passives.thorns * 20;
-                                                state.enemies.forEach(e => e.takeDamage(dmg));
-                                            }
+                        for (let uid of state.players) {
+                            let p = state.playersData ? state.playersData[uid] : null;
+                            let rp = state.remotePlayers ? state.remotePlayers[uid] : null;
+                            let tx = (uid === userId) ? state.towerX : (p && p.towerX !== undefined ? p.towerX : (rp ? rp.tx : undefined));
+                            let ty = (uid === userId) ? state.towerY : (p && p.towerY !== undefined ? p.towerY : (rp ? rp.ty : undefined));
+                            if (tx !== undefined && ty !== undefined) {
+                                if (Math.hypot(enemy.x - tx, enemy.y - ty) < towerR + enemy.width/2) {
+                                    hitTower = true;
+                                    let dodge = (p && p.passives && p.passives.dodge) ? p.passives.dodge * 0.1 : 0;
+                                    if (Math.random() >= dodge) {
+                                        state.mainHp = Math.max(0, state.mainHp - 1);
+                                        state.lastMainHit = { ts: Date.now(), x: Math.round(tx), y: Math.round(ty), from: 'tower' };
+                                        triggerMainHpHitEffect(tx, ty, '🚨 防禦塔遭受攻擊！主機血量下降！');
+                                        updateUI();
+                                        if (p && p.passives && p.passives.thorns) {
+                                            let dmg = p.passives.thorns * 20;
+                                            state.enemies.slice().forEach(e => { if (e !== enemy) e.takeDamage(dmg); });
                                         }
+                                        if (state.mainHp <= 0) gameOver();
+                                    } else {
+                                        playSound('levelup');
+                                        createExplosion(tx, ty, '#34d399', 25);
                                     }
+                                    break;
                                 }
                             }
-                        });
+                        }
                         if (hitTower) {
-                            state.enemies.splice(i, 1);
+                            let curIdx = state.enemies.indexOf(enemy);
+                            if (curIdx > -1) state.enemies.splice(curIdx, 1);
                             continue;
                         }
                     }
@@ -3034,14 +3265,20 @@
 
                     // 雷射牆碰撞
                     state.walls.forEach(w => {
-                        if (w.visualOnly) return;
+                        if (w.visualOnly || enemy.hp <= 0) return;
                         if (!w.hitIds.has(enemy.id) && distPointToSegment(enemy.x, enemy.y, w.x1, w.y1, w.x2, w.y2) < 20) {
-                            enemy.takeDamage(w.dmg); if (w.stun > 0) enemy.stunTime = w.stun;
+                            enemy.takeDamage(w.dmg);
                             if (state.mode === 'coop') {
-                                let zStart = Math.floor(Math.max(0, enemy.x) / canvas.width) * canvas.width;
-                                enemy.x = Math.max(zStart + 15, enemy.x - 65);
-                                enemy.vx = Math.abs(enemy.vx);
+                                const mainSafeX = getGameWidth() - 130;
+                                // 僅房主執行擊退，且主機前不反彈避免敵人卡在主機前抖動
+                                if (state.isHost && enemy.x < mainSafeX) {
+                                    if (w.stun > 0) enemy.stunTime = w.stun;
+                                    let zStart = Math.floor(Math.max(0, enemy.x) / canvas.width) * canvas.width;
+                                    enemy.x = Math.max(zStart + 15, enemy.x - 65);
+                                    enemy.vx = Math.abs(enemy.vx);
+                                }
                             } else {
+                                if (w.stun > 0) enemy.stunTime = w.stun;
                                 enemy.vx *= -1; // 單人/教學反彈維持原設定
                             }
                             w.hitIds.add(enemy.id);
@@ -3092,25 +3329,45 @@
                 // 畫出合作模式最終主機 (接力模式在最後一區最右側；同圖共鬥模式所有人都在最右側看到)
                 if (state.mode === 'coop' && (state.coopSubMode === 'shared' || state.playerIndex === state.players.length - 1)) {
                     let mainX = getGameWidth() - 50;
+                    const isHitFlashing = state.mainHpFlashTimer > 0;
+                    const flashPulse = isHitFlashing ? Math.abs(Math.sin(Date.now() / 65)) : 0;
                     ctx.save();
-                    ctx.translate(mainX, canvas.height / 2);
-                    
-                    ctx.fillStyle = '#0f172a'; 
+                    ctx.translate(mainX + (isHitFlashing ? (Math.random() - 0.5) * 8 : 0), canvas.height / 2);
+
+                    if (isHitFlashing) {
+                        ctx.shadowColor = '#ef4444';
+                        ctx.shadowBlur = 35 + flashPulse * 25;
+                    }
+                    ctx.fillStyle = isHitFlashing ? `rgba(185, 28, 28, ${0.7 + flashPulse * 0.3})` : '#0f172a';
                     ctx.fillRect(0, -canvas.height / 2, 50, canvas.height);
-                    ctx.strokeStyle = '#facc15'; ctx.lineWidth = 4; 
+                    ctx.strokeStyle = isHitFlashing ? '#fca5a5' : '#facc15';
+                    ctx.lineWidth = isHitFlashing ? 6 : 4;
                     ctx.strokeRect(0, -canvas.height / 2, 50, canvas.height);
+                    ctx.shadowBlur = 0;
                     
-                    ctx.fillStyle = '#facc15'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+                    ctx.fillStyle = isHitFlashing ? '#ffffff' : '#facc15'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
                     ctx.fillText('MAIN', 25, -canvas.height / 2 + 28);
                     ctx.fillText('SERVER', 25, -canvas.height / 2 + 48);
                     
                     // 主機血量條
                     let hpBarHeight = canvas.height - 140;
-                    ctx.fillStyle = '#ef4444'; 
+                    ctx.fillStyle = '#7f1d1d';
                     ctx.fillRect(12, -hpBarHeight / 2 + 20, 26, hpBarHeight);
-                    ctx.fillStyle = '#10b981';
+                    ctx.fillStyle = isHitFlashing ? '#f87171' : '#10b981';
                     let hpRatio = Math.max(0, state.mainHp / 20);
                     ctx.fillRect(12, hpBarHeight / 2 + 20 - (hpBarHeight * hpRatio), 26, hpBarHeight * hpRatio);
+
+                    // 主機扣血時顯示明顯的浮動扣血動畫
+                    if (isHitFlashing) {
+                        const lift = (1 - state.mainHpFlashTimer / 950) * 55;
+                        ctx.fillStyle = '#fecaca';
+                        ctx.strokeStyle = '#991b1b';
+                        ctx.lineWidth = 4;
+                        ctx.font = '900 32px sans-serif';
+                        ctx.textAlign = 'right';
+                        ctx.strokeText(`💔 -1 (${state.mainHp}/20)`, -14, -lift);
+                        ctx.fillText(`💔 -1 (${state.mainHp}/20)`, -14, -lift);
+                    }
                     
                     ctx.restore();
                 }
@@ -3626,26 +3883,24 @@
                         }
 
                         if (data.mainHp !== undefined && state.mainHp !== data.mainHp) {
-                            if (data.mainHp < state.mainHp) {
-                                playSound('hurt');
-                                let mainX = getGameWidth() - 40;
-                                if (getCameraX() + canvas.width >= mainX) createExplosion(mainX, canvas.height/2, '#facc15', 50);
+                            const isDrop = data.mainHp < state.mainHp;
+                            state.mainHp = data.mainHp;
+                            if (isDrop) {
+                                const h = data.lastMainHit;
+                                if (h && h.ts && h.ts !== state.lastSeenMainHitTs) {
+                                    state.lastSeenMainHitTs = h.ts;
+                                    triggerMainHpHitEffect(h.x, h.y, h.from === 'tower' ? '🚨 防禦塔遭受攻擊！主機血量下降！' : '🚨 敵人撞擊主機！主機血量下降！');
+                                } else {
+                                    triggerMainHpHitEffect(getGameWidth() - 40, canvas.height / 2, '🚨 警報！主機血量下降！');
+                                }
                             }
-                            state.mainHp = data.mainHp; updateUI();
+                            updateUI();
                             if (state.mainHp <= 0) gameOver();
                         }
 
                         if (data.playersHp) {
-                            let myHp = data.playersHp[userId];
-                            if (myHp !== undefined && state.hp !== myHp) {
-                                if (myHp < state.hp) {
-                                    playSound('hurt');
-                                    document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 300);
-                                    createExplosion(state.towerX, state.towerY, '#f43f5e', 30);
-                                }
-                                state.hp = myHp; updateUI();
-                                if (state.hp <= 0) state.isDead = true;
-                            }
+                            state.playersHp = data.playersHp;
+                            state.isDead = false;
                             Object.keys(data.playersHp).forEach(uid => { if (state.playersData[uid]) state.playersData[uid].hp = data.playersHp[uid]; });
                         }
                         
@@ -3735,6 +3990,10 @@
             state.recentlyKilled = {};
             state.remotePlayers = {};
             state.waveTransitioning = false;
+            state.mainHpFlashTimer = 0;
+            state.mainHpShakeTimer = 0;
+            state.lastMainHit = null;
+            state.lastSeenMainHitTs = 0;
             
             state.lastSpaceTime = 0; state.lastAtTime = 0; state.lastDelTime = 0; 
             state.lastEnterTime = 0; state.lastCtrlXTime = 0; state.lastCtrlCTime = 0;
@@ -4352,17 +4611,18 @@
             if (e.key.toLowerCase() === 'v' || !e.ctrlKey) { state.ctrlVActive = false; }
         });
 
-        // 雙擊反射彈
+        // 雙擊反射彈（闖關教學第10關不設冷卻與反彈子彈存活上限，可無限連發反彈）
         window.addEventListener('dblclick', (e) => {
             if (!state.isPlaying || state.isPaused || state.placingTower || state.isDead) return;
             const pos = getCanvasMousePos(e);
             state.mouseX = pos.x; state.mouseY = pos.y;
             if (state.unlockedWeapons.includes('bounce')) {
-                let cd = getCD(3000 - getWeaponUpgLevel('bounce','bounce_cd')*500);
-                if (performance.now() - state.lastBounceTime > cd || state.lastBounceTime === 0) {
+                let isTutBounce = (state.mode === 'tutorial');
+                let cd = isTutBounce ? 0 : getCD(3000 - getWeaponUpgLevel('bounce','bounce_cd')*500);
+                if (isTutBounce || performance.now() - state.lastBounceTime > cd || state.lastBounceTime === 0) {
                     state.lastBounceTime = performance.now(); playSound('shoot');
                     let dmg = 20 + getWeaponUpgLevel('bounce','bounce_dmg')*10;
-                    let maxLife = 4000 + getWeaponUpgLevel('bounce','bounce_life')*2000;
+                    let maxLife = isTutBounce ? Infinity : (4000 + getWeaponUpgLevel('bounce','bounce_life')*2000);
                     
                     state.bounceBullets.push(new BounceBullet(state.towerX, state.towerY, state.mouseX, state.mouseY, 500, dmg, maxLife));
                     if (state.mode === 'coop' && state.coopSubMode === 'shared') {
