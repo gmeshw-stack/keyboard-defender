@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>鍵鼠防衛戰 - 檔案管理特訓</title>
-    <script src="https://cdn.tailwindcss.com" defer></script>
+    <script src="https://cdn.tailwindcss.com" async></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; }
@@ -22,7 +22,7 @@
             transition: background-color 0.15s ease;
         }
         #gameCanvas {
-            position: fixed;
+            position: absolute;
             top: 0;
             left: 0;
             display: block;
@@ -30,50 +30,104 @@
             height: 100vh;
             z-index: 0;
         }
-        #minimapCanvas { width: 100%; height: 44px; display: block; }
-        /* 內建核心防黑屏排版（即使外部 Tailwind CDN 被阻擋或斷網也能完整顯示主選單與介面） */
-        .hidden { display: none !important; }
-        .fixed { position: fixed; }
-        .absolute { position: absolute; }
-        .relative { position: relative; }
-        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
-        .top-0 { top: 0; } .left-0 { left: 0; } .bottom-0 { bottom: 0; }
-        .top-3 { top: 0.75rem; } .top-6 { top: 1.5rem; } .top-20 { top: 5rem; } .top-24 { top: 6rem; }
-        .left-1\/2 { left: 50%; } .-translate-x-1\/2 { transform: translateX(-50%); }
-        .w-full { width: 100%; } .h-full { height: 100%; }
-        .z-0 { z-index: 0; } .z-10 { z-index: 10; } .z-40 { z-index: 40; } .z-50 { z-index: 50; }
-        .flex { display: flex; } .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; } .flex-1 { flex: 1 1 0%; }
-        .grid { display: grid; } .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); } .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        .items-center { align-items: center; } .items-start { align-items: flex-start; } .items-end { align-items: flex-end; } .items-stretch { align-items: stretch; }
-        .justify-center { justify-content: center; } .justify-between { justify-content: space-between; } .justify-end { justify-content: flex-end; }
-        .gap-1 { gap: 0.25rem; } .gap-2 { gap: 0.5rem; } .gap-3 { gap: 0.75rem; } .gap-4 { gap: 1rem; } .gap-6 { gap: 1.5rem; } .gap-8 { gap: 2rem; }
-        .p-2 { padding: 0.5rem; } .p-3 { padding: 0.75rem; } .p-4 { padding: 1rem; } .p-6 { padding: 1.5rem; } .p-8 { padding: 2rem; }
-        .px-4 { padding-left: 1rem; padding-right: 1rem; } .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; } .px-8 { padding-left: 2rem; padding-right: 2rem; }
-        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; } .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; } .py-4 { padding-top: 1rem; padding-bottom: 1rem; } .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
-        .m-0 { margin: 0; } .mt-auto { margin-top: auto; } .mb-auto { margin-bottom: auto; } .mx-auto { margin-left: auto; margin-right: auto; }
-        .max-w-4xl { max-width: 56rem; } .max-w-2xl { max-width: 42rem; } .max-w-xl { max-width: 36rem; } .max-w-lg { max-width: 32rem; } .max-w-md { max-width: 28rem; }
-        .max-h-64 { max-height: 16rem; } .overflow-y-auto { overflow-y: auto; } .overflow-hidden { overflow: hidden; }
-        .rounded-lg { border-radius: 0.5rem; } .rounded-xl { border-radius: 0.75rem; } .rounded-2xl { border-radius: 1rem; } .rounded-3xl { border-radius: 1.5rem; } .rounded-full { border-radius: 9999px; }
-        .border { border: 1px solid #475569; } .border-2 { border: 2px solid #475569; } .border-4 { border: 4px solid #eab308; }
-        .bg-slate-800 { background-color: #1e293b; } .bg-slate-900 { background-color: #0f172a; } .bg-slate-900\/90, .bg-slate-900\/95 { background-color: rgba(15, 23, 42, 0.92); }
-        .bg-slate-800\/80, .bg-slate-800\/95 { background-color: rgba(30, 41, 59, 0.9); } .bg-black\/80 { background-color: rgba(0, 0, 0, 0.82); } .bg-red-900\/95 { background-color: rgba(127, 29, 29, 0.95); }
-        .bg-green-600 { background-color: #16a34a; } .bg-emerald-600 { background-color: #059669; } .bg-blue-600 { background-color: #2563eb; } .bg-yellow-600 { background-color: #ca8a04; } .bg-purple-600 { background-color: #9333ea; } .bg-teal-600 { background-color: #0d9488; } .bg-red-600 { background-color: #dc2626; } .bg-slate-600 { background-color: #475569; }
-        .text-white { color: #ffffff; } .text-slate-900 { color: #0f172a; } .text-slate-300 { color: #cbd5e1; } .text-slate-400 { color: #94a3b8; }
-        .text-blue-400 { color: #60a5fa; } .text-yellow-400, .text-yellow-300 { color: #facc15; } .text-green-400, .text-emerald-400 { color: #4ade80; } .text-purple-400 { color: #c084fc; } .text-red-400, .text-red-500 { color: #f87171; }
-        .text-center { text-align: center; } .text-left { text-align: left; } .font-bold { font-weight: 700; } .font-black { font-weight: 900; }
-        .pointer-events-none { pointer-events: none; } .pointer-events-auto { pointer-events: auto; }
-        .opacity-0 { opacity: 0; } .opacity-50 { opacity: 0.5; } .cursor-pointer { cursor: pointer; } .cursor-not-allowed { cursor: not-allowed; }
-        button { cursor: pointer; border: none; }
-        @media (min-width: 768px) {
-            .md\:flex-row { flex-direction: row; }
-            .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-        }
+        #minimapCanvas { width: 100%; height: 44px; display: block; background-color: #020617; }
         #tbAnimCanvas {
+            display: block;
             width: 100%;
             max-width: 520px;
             height: auto;
             aspect-ratio: 520 / 220;
+            background-color: #0f172a;
+            border-radius: 0.75rem;
+        }
+        /* 內建完整防黑屏排版與全套動態特效（即使斷網或外部樣式被阻擋，所有動畫依然 100% 正常運作） */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(-18%); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }
+            50% { transform: translateY(0); animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+        }
+        @keyframes bannerBounce {
+            0%, 100% { transform: translate(-50%, -18%); animation-timing-function: cubic-bezier(0.8, 0, 1, 1); }
+            50% { transform: translate(-50%, 0); animation-timing-function: cubic-bezier(0, 0, 0.2, 1); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.45; }
+        }
+        .animate-bounce { animation: bounce 1s infinite; display: inline-block; }
+        #placementBanner.animate-bounce { animation: bannerBounce 1s infinite; }
+        .animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+        .transition-all { transition: all 0.25s ease; }
+        .transition-transform { transition: transform 0.2s ease; }
+        .transition-colors { transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease; }
+        .transition-opacity { transition: opacity 0.25s ease; }
+        .transition-none { transition: none !important; }
+        .duration-200 { transition-duration: 0.2s; }
+        .duration-300 { transition-duration: 0.3s; }
+        .hover\:scale-105:hover { transform: scale(1.05); }
+        .hover\:scale-110:hover { transform: scale(1.10); }
+        .active\:scale-95:active { transform: scale(0.95); }
+
+        .hidden { display: none !important; }
+        .block { display: block; } .inline-block { display: inline-block; }
+        .fixed { position: fixed; } .absolute { position: absolute; } .relative { position: relative; }
+        .inset-0 { top: 0; right: 0; bottom: 0; left: 0; }
+        .top-0 { top: 0; } .left-0 { left: 0; } .bottom-0 { bottom: 0; }
+        .top-3 { top: 0.75rem; } .top-6 { top: 1.5rem; } .top-20 { top: 5rem; } .top-24 { top: 6rem; }
+        .left-1\/2 { left: 50%; } .-translate-x-1\/2 { transform: translateX(-50%); }
+        .w-full { width: 100%; } .w-max { width: max-content; } .max-w-full { max-width: 100%; }
+        .h-full { height: 100%; } .h-px { height: 1px; } .h-2\.5 { height: 0.625rem; } .h-3 { height: 0.75rem; } .h-6 { height: 1.5rem; } .h-44 { height: 11rem; } .h-\[44px\] { height: 44px; }
+        .w-6 { width: 1.5rem; } .w-\[330px\] { width: 330px; }
+        .min-w-\[155px\] { min-width: 155px; } .min-w-\[250px\] { min-width: 250px; }
+        .max-w-\[35\%\] { max-width: 35%; } .max-w-\[40\%\] { max-width: 40%; }
+        .z-0 { z-index: 0; } .z-10 { z-index: 10; } .z-40 { z-index: 40; } .z-50 { z-index: 50; } .z-\[100\] { z-index: 100; }
+        .flex { display: flex; } .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; } .flex-1 { flex: 1 1 0%; }
+        .grid { display: grid; } .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); } .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .items-center { align-items: center; } .items-start { align-items: flex-start; } .items-end { align-items: flex-end; } .items-stretch { align-items: stretch; }
+        .justify-center { justify-content: center; } .justify-between { justify-content: space-between; } .justify-end { justify-content: flex-end; }
+        .gap-1 { gap: 0.25rem; } .gap-1\.5 { gap: 0.375rem; } .gap-2 { gap: 0.5rem; } .gap-2\.5 { gap: 0.625rem; } .gap-3 { gap: 0.75rem; } .gap-4 { gap: 1rem; } .gap-6 { gap: 1.5rem; } .gap-8 { gap: 2rem; }
+        .p-2 { padding: 0.5rem; } .p-3 { padding: 0.75rem; } .p-3\.5 { padding: 0.875rem; } .p-4 { padding: 1rem; } .p-5 { padding: 1.25rem; } .p-6 { padding: 1.5rem; } .p-8 { padding: 2rem; }
+        .px-0\.5 { padding-left: 0.125rem; padding-right: 0.125rem; } .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; } .px-2\.5 { padding-left: 0.625rem; padding-right: 0.625rem; } .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; } .px-4 { padding-left: 1rem; padding-right: 1rem; } .px-5 { padding-left: 1.25rem; padding-right: 1.25rem; } .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; } .px-7 { padding-left: 1.75rem; padding-right: 1.75rem; } .px-8 { padding-left: 2rem; padding-right: 2rem; } .px-10 { padding-left: 2.5rem; padding-right: 2.5rem; }
+        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; } .py-1\.5 { padding-top: 0.375rem; padding-bottom: 0.375rem; } .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; } .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; } .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; } .py-4 { padding-top: 1rem; padding-bottom: 1rem; } .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; } .py-8 { padding-top: 2rem; padding-bottom: 2rem; }
+        .pb-1 { padding-bottom: 0.25rem; } .pb-2 { padding-bottom: 0.5rem; } .pt-1 { padding-top: 0.25rem; } .pl-5 { padding-left: 1.25rem; }
+        .m-0 { margin: 0; } .mt-1 { margin-top: 0.25rem; } .mt-2 { margin-top: 0.5rem; } .mt-4 { margin-top: 1rem; } .mt-6 { margin-top: 1.5rem; } .mt-8 { margin-top: 2rem; } .mt-auto { margin-top: auto; }
+        .mb-1 { margin-bottom: 0.25rem; } .mb-2 { margin-bottom: 0.5rem; } .mb-3 { margin-bottom: 0.75rem; } .mb-4 { margin-bottom: 1rem; } .mb-5 { margin-bottom: 1.25rem; } .mb-6 { margin-bottom: 1.5rem; } .mb-8 { margin-bottom: 2rem; } .mb-auto { margin-bottom: auto; }
+        .ml-2 { margin-left: 0.5rem; } .my-2 { margin-top: 0.5rem; margin-bottom: 0.5rem; } .my-auto { margin-top: auto; margin-bottom: auto; } .mx-auto { margin-left: auto; margin-right: auto; }
+        .max-w-5xl { max-width: 64rem; } .max-w-4xl { max-width: 56rem; } .max-w-2xl { max-width: 42rem; } .max-w-xl { max-width: 36rem; } .max-w-lg { max-width: 32rem; } .max-w-md { max-width: 28rem; }
+        .max-h-64 { max-height: 16rem; } .overflow-y-auto { overflow-y: auto; } .overflow-x-auto { overflow-x: auto; } .overflow-hidden { overflow: hidden; }
+        .rounded { border-radius: 0.25rem; } .rounded-lg { border-radius: 0.5rem; } .rounded-xl { border-radius: 0.75rem; } .rounded-2xl { border-radius: 1rem; } .rounded-3xl { border-radius: 1.5rem; } .rounded-full { border-radius: 9999px; }
+        .border { border: 1px solid #475569; } .border-2 { border: 2px solid #475569; } .border-4 { border: 4px solid #eab308; } .border-b { border-bottom: 1px solid #334155; } .border-t { border-top: 1px solid #334155; }
+        .border-blue-400 { border-color: #60a5fa; } .border-emerald-400 { border-color: #34d399; } .border-purple-400 { border-color: #c084fc; } .border-purple-500 { border-color: #a855f7; } .border-yellow-500 { border-color: #eab308; } .border-amber-400 { border-color: #fbbf24; } .border-red-200 { border-color: #fecaca; } .border-red-500 { border-color: #ef4444; } .border-red-600 { border-color: #dc2626; } .border-white { border-color: #ffffff; }
+        .bg-black { background-color: #000000; } .bg-black\/30 { background-color: rgba(0, 0, 0, 0.3); } .bg-black\/60 { background-color: rgba(0, 0, 0, 0.62); } .bg-black\/80 { background-color: rgba(0, 0, 0, 0.82); }
+        .bg-slate-950 { background-color: #020617; } .bg-slate-900 { background-color: #0f172a; } .bg-slate-800 { background-color: #1e293b; } .bg-slate-700 { background-color: #334155; } .bg-slate-600 { background-color: #475569; }
+        .bg-slate-900\/90, .bg-slate-900\/95 { background-color: rgba(15, 23, 42, 0.92); } .bg-slate-800\/60 { background-color: rgba(30, 41, 59, 0.6); } .bg-slate-800\/80, .bg-slate-800\/95 { background-color: rgba(30, 41, 59, 0.9); }
+        .bg-blue-500 { background-color: #3b82f6; } .bg-blue-600 { background-color: #2563eb; } .bg-blue-600\/25 { background-color: rgba(37, 99, 235, 0.25); } .bg-blue-600\/30 { background-color: rgba(37, 99, 235, 0.3); } .bg-blue-600\/90 { background-color: rgba(37, 99, 235, 0.9); }
+        .bg-green-600 { background-color: #16a34a; } .bg-emerald-400 { background-color: #34d399; } .bg-emerald-600 { background-color: #059669; } .bg-emerald-600\/25 { background-color: rgba(5, 150, 105, 0.25); } .bg-emerald-900\/50 { background-color: rgba(6, 78, 59, 0.5); }
+        .bg-yellow-600 { background-color: #ca8a04; } .bg-amber-400 { background-color: #fbbf24; } .bg-purple-600 { background-color: #9333ea; } .bg-purple-900\/50 { background-color: rgba(88, 28, 135, 0.5); } .bg-teal-600 { background-color: #0d9488; }
+        .bg-red-500 { background-color: #ef4444; } .bg-red-600 { background-color: #dc2626; } .bg-red-900\/95 { background-color: rgba(127, 29, 29, 0.95); } .bg-red-950\/90 { background-color: rgba(69, 10, 10, 0.9); }
+        #mainHpAlertBanner { background: linear-gradient(90deg, rgba(127,29,29,0.96), rgba(220,38,38,0.96), rgba(127,29,29,0.96)); box-shadow: 0 0 30px rgba(239,68,68,0.95); }
+        #btnStartTutorialStage { background: linear-gradient(90deg, #22c55e, #10b981); box-shadow: 0 0 20px rgba(16,185,129,0.5); }
+        .fill-current { fill: currentColor; }
+        .text-white { color: #ffffff; } .text-slate-900 { color: #0f172a; } .text-slate-300 { color: #cbd5e1; } .text-slate-400 { color: #94a3b8; }
+        .text-blue-300 { color: #93c5fd; } .text-blue-400 { color: #60a5fa; } .text-sky-200 { color: #bae6fd; } .text-sky-300 { color: #7dd3fc; } .text-sky-400 { color: #38bdf8; }
+        .text-yellow-300, .text-yellow-400 { color: #facc15; } .text-yellow-500 { color: #eab308; } .text-amber-200 { color: #fde68a; } .text-amber-300 { color: #fcd34d; } .text-amber-500 { color: #f59e0b; }
+        .text-green-300 { color: #86efac; } .text-green-400, .text-emerald-400 { color: #4ade80; } .text-emerald-200 { color: #a7f3d0; } .text-emerald-300, .text-emerald-300\/90 { color: #6ee7b7; }
+        .text-purple-200 { color: #e9d5ff; } .text-purple-400 { color: #c084fc; } .text-fuchsia-400 { color: #e879f9; } .text-indigo-300 { color: #a5b4fc; } .text-indigo-400 { color: #818cf8; }
+        .text-teal-400 { color: #2dd4bf; } .text-cyan-400 { color: #22d3ee; } .text-orange-300 { color: #fdba74; } .text-orange-400 { color: #fb923c; } .text-rose-400 { color: #fb7185; } .text-rose-500 { color: #f43f5e; }
+        .text-red-200 { color: #fecaca; } .text-red-300 { color: #fca5a5; } .text-red-400 { color: #f87171; } .text-red-500 { color: #ef4444; }
+        .text-\[11px\] { font-size: 11px; } .text-xs { font-size: 0.75rem; } .text-sm { font-size: 0.875rem; } .text-base { font-size: 1rem; } .text-lg { font-size: 1.125rem; } .text-xl { font-size: 1.25rem; } .text-2xl { font-size: 1.5rem; } .text-3xl { font-size: 1.875rem; } .text-4xl { font-size: 2.25rem; } .text-5xl { font-size: 3rem; }
+        .text-center { text-align: center; } .text-left { text-align: left; } .whitespace-nowrap { white-space: nowrap; }
+        .font-normal { font-weight: 400; } .font-semibold { font-weight: 600; } .font-bold { font-weight: 700; } .font-black { font-weight: 900; } .font-mono { font-family: Consolas, monospace; }
+        .pointer-events-none { pointer-events: none; } .pointer-events-auto { pointer-events: auto; }
+        .opacity-0 { opacity: 0; } .opacity-50 { opacity: 0.5; } .opacity-60 { opacity: 0.6; } .cursor-pointer { cursor: pointer; } .cursor-help { cursor: help; } .cursor-not-allowed { cursor: not-allowed; }
+        button { cursor: pointer; border: none; color: inherit; }
+        @media (min-width: 640px) { .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+        @media (min-width: 768px) {
+            .md\:flex-row { flex-direction: row; }
+            .md\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .md\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+            .md\:w-8 { width: 2rem; } .md\:h-8 { height: 2rem; } .md\:w-\[460px\] { width: 460px; }
+            .md\:p-4 { padding: 1rem; } .md\:p-6 { padding: 1.5rem; } .md\:p-7 { padding: 1.75rem; } .md\:p-8 { padding: 2rem; } .md\:p-12 { padding: 3rem; }
+            .md\:text-base { font-size: 1rem; } .md\:text-lg { font-size: 1.125rem; } .md\:text-xl { font-size: 1.25rem; } .md\:text-2xl { font-size: 1.5rem; } .md\:text-3xl { font-size: 1.875rem; } .md\:text-4xl { font-size: 2.25rem; } .md\:text-5xl { font-size: 3rem; }
         }
         .heart { transition: all 0.3s ease; }
         .heart.lost { opacity: 0.2; filter: grayscale(100%); transform: scale(0.8); }
@@ -190,7 +244,7 @@
             <div class="flex-1 text-left flex flex-col">
                 <h2 class="text-4xl font-black text-blue-400 mb-2">鍵鼠防衛戰</h2>
                 <h3 class="text-xl text-yellow-400 mb-1 font-bold">ROGUE-LIKE 檔案特訓</h3>
-                <p class="text-xs text-emerald-300/90 mb-3 font-semibold">✨ 更新摘要：多人塔受擊改扣主機血量＋受擊動畫｜第10關降速＆反射彈無上限｜修復主機前敵人卡住抖動</p>
+                <p class="text-xs text-emerald-300/90 mb-3 font-semibold">✨ 更新摘要：完整修復全遊戲動畫（教學示範畫布、愛心與血量條、武器冷卻、畫面震動與防禦塔受擊特效）</p>
                 <div class="text-slate-300 leading-relaxed bg-slate-900 p-4 rounded-xl border border-slate-700 flex-1 overflow-y-auto max-h-64">
                     <p class="mb-2">⚠️ 系統警告：大量垃圾檔案試圖癱瘓主機！</p>
                     <ul class="list-disc pl-5 space-y-2 text-sm mb-4">
@@ -720,6 +774,20 @@
             ]
         ];
 
+        if (typeof CanvasRenderingContext2D !== 'undefined' && !CanvasRenderingContext2D.prototype.roundRect) {
+            CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radii) {
+                let r = typeof radii === 'number' ? radii : (Array.isArray(radii) ? (radii[0] || 0) : 0);
+                r = Math.max(0, Math.min(r, Math.min(Math.abs(w), Math.abs(h)) / 2));
+                this.moveTo(x + r, y);
+                this.arcTo(x + w, y, x + w, y + h, r);
+                this.arcTo(x + w, y + h, x, y + h, r);
+                this.arcTo(x, y + h, x, y, r);
+                this.arcTo(x, y, x + w, y, r);
+                this.closePath();
+                return this;
+            };
+        }
+
         let tbAnimId = null;
         let tbAnimStartTime = 0;
 
@@ -1012,11 +1080,12 @@
             const animCanvas = document.getElementById('tbAnimCanvas');
             if (!animCanvas) return;
             const ac = animCanvas.getContext('2d');
-            tbAnimStartTime = performance.now();
+            tbAnimStartTime = 0;
             const isKb = KEYBOARD_TUTORIAL_WEAPONS.has(wId);
 
             function renderFrame(now) {
-                const elapsed = (now - tbAnimStartTime) / 1000;
+                if (!tbAnimStartTime) tbAnimStartTime = now;
+                const elapsed = Math.max(0, now - tbAnimStartTime) / 1000;
                 const t = (elapsed % 2.4) / 2.4; // 2.4秒一個循環
 
                 ac.clearRect(0, 0, 520, 220);
@@ -2066,13 +2135,34 @@
                 ctx.fillStyle = 'rgba(99, 102, 241, 0.12)'; ctx.fill(); ctx.restore();
             }
 
-            ctx.save(); ctx.translate(tx, ty);
-            ctx.shadowColor = color; ctx.shadowBlur = 20 + Math.sin(Date.now() / 150) * 10;
-            ctx.fillStyle = '#1e293b'; ctx.strokeStyle = color; ctx.lineWidth = 4;
+            const isCoopTowerHit = (state.mode === 'coop' && state.coopHitEffect && state.coopHitEffect.timer > 0 && Math.hypot(tx - state.coopHitEffect.x, ty - state.coopHitEffect.y) < 45);
+            const isLocalHit = (isLocal && (state.localTowerHitTimer || 0) > 0);
+            const isHitAnim = isCoopTowerHit || isLocalHit;
+            const hitTimerVal = isCoopTowerHit ? state.coopHitEffect.timer : (state.localTowerHitTimer || 0);
+            const jitterX = isHitAnim ? (Math.random() - 0.5) * 10 : 0;
+            const jitterY = isHitAnim ? (Math.random() - 0.5) * 10 : 0;
+            const activeColor = isHitAnim ? '#ef4444' : color;
+
+            ctx.save(); ctx.translate(tx + jitterX, ty + jitterY);
+            ctx.shadowColor = activeColor; ctx.shadowBlur = isHitAnim ? 35 : (20 + Math.sin(Date.now() / 150) * 10);
+            ctx.fillStyle = isHitAnim ? '#7f1d1d' : '#1e293b'; ctx.strokeStyle = isHitAnim ? '#fca5a5' : color; ctx.lineWidth = isHitAnim ? 5 : 4;
             ctx.beginPath(); ctx.roundRect(-30, -40, 60, 80, 8); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#0f172a'; ctx.fillRect(-20, -20, 40, 30); ctx.strokeRect(-20, -20, 40, 30);
-            ctx.fillStyle = color; ctx.shadowBlur = 5;
+            ctx.fillStyle = activeColor; ctx.shadowBlur = 5;
             const h = 8 + Math.sin(Date.now() / 100) * 8; ctx.fillRect(-12, 0 - h/2, 24, h);
+
+            if (isHitAnim) {
+                const lift = (1 - Math.min(1, hitTimerVal / 950)) * 42;
+                const hitLabel = state.mode === 'coop' ? '💔 主機 -1' : '💔 -1';
+                ctx.shadowBlur = 0;
+                ctx.font = '900 22px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.strokeStyle = '#7f1d1d';
+                ctx.lineWidth = 4;
+                ctx.strokeText(hitLabel, 0, -52 - lift);
+                ctx.fillStyle = '#fecaca';
+                ctx.fillText(hitLabel, 0, -52 - lift);
+            }
 
             if (extraOpts && extraOpts.label) {
                 ctx.shadowBlur = 0;
@@ -2818,6 +2908,8 @@
             setTimeout(() => playSound('hurt'), 130);
             state.mainHpFlashTimer = 950;
             state.mainHpShakeTimer = 420;
+            state.coopHitEffect = { x: hitX !== undefined ? hitX : state.towerX, y: hitY !== undefined ? hitY : state.towerY, timer: 950 };
+            state.rings.push(new WaveRing(state.towerX, state.towerY, 135, '#ef4444'));
 
             document.body.classList.remove('shake');
             void document.body.offsetWidth;
@@ -2924,7 +3016,13 @@
             }
             
             state.hp--; playSound('hurt');
-            document.body.classList.add('shake'); setTimeout(() => document.body.classList.remove('shake'), 300);
+            state.localTowerHitTimer = 650;
+            createExplosion(state.towerX, state.towerY, '#ef4444', 30);
+            state.rings.push(new WaveRing(state.towerX, state.towerY, 130, '#ef4444'));
+            document.body.classList.remove('shake');
+            void document.body.offsetWidth;
+            document.body.classList.add('shake');
+            setTimeout(() => document.body.classList.remove('shake'), 300);
             
             if (state.passives.thorns > 0) {
                 state.enemies.forEach(e => e.takeDamage(state.passives.thorns * 20));
@@ -2974,6 +3072,8 @@
             const dt = Math.max(0, Math.min(100, timestamp - lastTime)); lastTime = timestamp;
             if (state.mainHpFlashTimer > 0) state.mainHpFlashTimer = Math.max(0, state.mainHpFlashTimer - dt);
             if (state.mainHpShakeTimer > 0) state.mainHpShakeTimer = Math.max(0, state.mainHpShakeTimer - dt);
+            if (state.localTowerHitTimer > 0) state.localTowerHitTimer = Math.max(0, state.localTowerHitTimer - dt);
+            if (state.coopHitEffect && state.coopHitEffect.timer > 0) state.coopHitEffect.timer = Math.max(0, state.coopHitEffect.timer - dt);
 
             if (state.placingTower) {
                 ctx.clearRect(0, 0, canvas.width, canvas.height);
