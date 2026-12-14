@@ -2044,6 +2044,7 @@
                 this.targetUid = pvpOpts ? (pvpOpts.targetUid || null) : null;
                 this.immuneFlash = 0;
                 this.specialType = null;
+                this.isElite = false;
                 this.aimState = 0; // 0: AIM 接近中, 1: AIM 半路鎖定瞄準中, 2: LOCK! 高速突襲
                 this.aimTimer = 0;
                 this.aimTriggerDist = 240;
@@ -2088,7 +2089,7 @@
                 let lvl = state.mode === 'coop' ? state.wave : (state.mode === 'tutorial' ? (state.tutorialStage + 1) : state.level);
                 const baseLvlHp = lvl === 1 ? 1 : Math.floor(1.5 + lvl / 1.5);
                 this.maxHp = baseLvlHp;
-                if (!this.specialType && lvl > 2 && Math.random() < 0.05 + (lvl * 0.01)) this.maxHp *= 3; 
+                if (!this.specialType && lvl > 2 && Math.random() < 0.05 + (lvl * 0.01)) { this.maxHp *= 3; if (state.mode !== 'tutorial') this.isElite = true; } 
                 if (state.mode === 'tutorial') this.maxHp = 1; // 闖關教學敵人血量一律為 1，方便測試
                 if (this.specialType === 'zip') this.maxHp = Math.max(2, Math.ceil(baseLvlHp * 1.25));
                 if (specialOpts && specialOpts.maxHp !== undefined) this.maxHp = specialOpts.maxHp;
@@ -3907,10 +3908,34 @@
                         }
                     }
                 } else if (state.mode === 'single') {
-                    state.exp += 10;
-                    if (state.exp >= state.expNeeded) {
-                        state.exp -= state.expNeeded; state.level++; state.expNeeded = Math.floor(state.expNeeded * 1.5);
-                        triggerLevelUp();
+                    let expGain = 10;
+                    if (enemy.isElite || enemy.specialType === 'enc' || enemy.specialType === 'blink') {
+                        expGain = 30;
+                    } else if (enemy.specialType === 'fast' || enemy.specialType === 'aim' || enemy.specialType === 'zig' || enemy.specialType === 'zip') {
+                        expGain = 20;
+                    }
+                    state.exp += expGain;
+                    let gainedLevels = 0;
+                    while (state.exp >= state.expNeeded) {
+                        state.exp -= state.expNeeded;
+                        state.level++;
+                        const expMult = state.level >= 10 ? 1.25 : 1.5;
+                        state.expNeeded = Math.floor(state.expNeeded * expMult);
+                        gainedLevels++;
+                    }
+                    if (gainedLevels > 0) {
+                        if (state.inUpgradeSession) {
+                            state.upgradesPending += gainedLevels;
+                            if (state.upgradesPending > 1) {
+                                document.getElementById('upgradeTitle').innerText = `系統升級！選擇一項強化 (剩餘 ${state.upgradesPending} 次)`;
+                            }
+                        } else {
+                            triggerLevelUp();
+                            if (gainedLevels > 1) {
+                                state.upgradesPending += (gainedLevels - 1);
+                                document.getElementById('upgradeTitle').innerText = `系統升級！選擇一項強化 (剩餘 ${state.upgradesPending} 次)`;
+                            }
+                        }
                     }
                 }
                 updateUI();
@@ -4695,7 +4720,9 @@
             if (state.mode === 'coop') {
                 document.getElementById('upgradeTitle').innerText = `Wave ${state.wave} 抵禦成功！選擇強化 (剩餘 ${state.upgradesPending} 次)`;
             } else {
-                document.getElementById('upgradeTitle').innerText = '系統升級！選擇一項強化';
+                document.getElementById('upgradeTitle').innerText = state.upgradesPending > 1
+                    ? `系統升級！選擇一項強化 (剩餘 ${state.upgradesPending} 次)`
+                    : '系統升級！選擇一項強化';
             }
             
             document.getElementById('upgradeWaitText').innerText = '';
