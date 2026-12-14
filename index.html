@@ -165,6 +165,8 @@
         ::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
         ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+        input[type="password"]::-ms-reveal,
+        input[type="password"]::-ms-clear { display: none !important; }
     </style>
 </head>
 <body class="relative text-white" oncontextmenu="return false;">
@@ -337,9 +339,29 @@
                 </div>
             </div>
 
-            <div class="mt-8 flex justify-center">
-                <button onclick="document.getElementById('leaderboardModal').classList.add('hidden'); document.getElementById('startModal').classList.remove('hidden');" class="bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 px-10 rounded-full shadow-lg transition-transform transform hover:scale-105 active:scale-95 text-lg">
+            <div class="mt-8 flex justify-center gap-4 flex-wrap">
+                <button id="btnOpenResetLb" type="button" class="bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-8 rounded-full shadow-lg transition-transform transform hover:scale-105 active:scale-95 text-lg">
+                    🗑️ 重置榮譽榜
+                </button>
+                <button type="button" onclick="closeResetLbModal(); document.getElementById('leaderboardModal').classList.add('hidden'); document.getElementById('startModal').classList.remove('hidden');" class="bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 px-10 rounded-full shadow-lg transition-transform transform hover:scale-105 active:scale-95 text-lg">
                     返回主選單
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 榮譽榜重置密碼驗證視窗 -->
+    <div id="resetLbModal" class="fixed inset-0 bg-black/80 backdrop-blur-md flex items-center justify-center z-[100] hidden pointer-events-auto p-4">
+        <div class="bg-slate-800 p-6 md:p-8 rounded-2xl border-2 border-red-500 shadow-2xl max-w-md w-full text-center">
+            <h3 class="text-2xl font-black text-red-400 mb-2">🔒 重置榮譽排行榜</h3>
+            <p class="text-sm text-slate-300 mb-5">請輸入管理員密碼以清空單人與合作排行榜所有紀錄（操作無法復原）：</p>
+            <input type="password" id="resetLbPasswordInput" placeholder="請輸入管理員密碼" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" oncopy="return false" oncut="return false" oncontextmenu="return false" class="w-full bg-slate-900 border-2 rounded-xl px-4 py-3 text-center font-bold text-white text-xl mb-6" style="-webkit-text-security: disc; outline: none;">
+            <div class="flex gap-3">
+                <button id="btnCancelResetLb" type="button" class="flex-1 bg-slate-600 hover:bg-slate-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition-transform transform hover:scale-105 active:scale-95">
+                    取消
+                </button>
+                <button id="btnConfirmResetLb" type="button" class="flex-1 bg-red-600 hover:bg-red-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg transition-transform transform hover:scale-105 active:scale-95">
+                    確認重置
                 </button>
             </div>
         </div>
@@ -1946,17 +1968,17 @@
             return { x: canvas.width / 2, y: canvas.height / 2, ok: false };
         }
 
-        // 依單人分數(每500分)或多人合作回合(每5回合)決定特殊敵人檔案種類 (每階解鎖1種各佔10%，達2500分/25回合後固定50%)
+        // 依單人分數(每500分)或多人合作回合(每5回合)決定特殊敵人檔案種類 (每階解鎖1種各佔10%，達3000分/30回合解鎖閃現敵人後固定60%特殊、40%一般)
         function rollSpecialEnemyType() {
             if (state.mode === 'tutorial' || isPvpMode()) return null;
             let tier = 0;
             if (state.mode === 'single') {
-                tier = Math.min(5, Math.floor((state.score || 0) / 500));
+                tier = Math.min(6, Math.floor((state.score || 0) / 500));
             } else if (state.mode === 'coop') {
-                tier = Math.min(5, Math.floor((state.wave || 1) / 5));
+                tier = Math.min(6, Math.floor((state.wave || 1) / 5));
             }
             if (tier <= 0) return null;
-            const unlockedTypes = ['fast', 'aim', 'zig', 'zip', 'enc'];
+            const unlockedTypes = ['fast', 'aim', 'zig', 'zip', 'enc', 'blink'];
             const slot = Math.floor(Math.random() * 10); // 0~9 每格精準 10%
             return slot < tier ? unlockedTypes[slot] : null;
         }
@@ -2035,6 +2057,13 @@
                 this.shieldLayerMaxHp = 2;
                 this.shieldHp = 0;
                 this.lastShieldBreakAt = 0;
+                this.blinkCooldown = 1200 + Math.random() * 600;
+                this.blinkState = 0; // 0: 移動冷卻中, 1: 閃現蓄力中
+                this.blinkChargeTimer = 0;
+                this.blinkCount = 0;
+                this.blinkFromX = 0;
+                this.blinkFromY = 0;
+                this.blinkEffectTimer = 0;
                 this.spawnProtectUntil = (specialOpts && specialOpts.spawnProtectUntil) ? specialOpts.spawnProtectUntil : 0;
 
                 if (isPvpMode() || pvpOpts) {
@@ -2151,6 +2180,9 @@
                 } else if (this.specialType === 'enc') {
                     this.color = '#2563eb';
                     this.width = 35; this.height = 42;
+                } else if (this.specialType === 'blink') {
+                    this.color = '#a855f7';
+                    this.width = 35; this.height = 42;
                 }
             }
             initSpecialAttributes(specialOpts = null) {
@@ -2175,11 +2207,16 @@
                     this.shieldLayers = (specialOpts && specialOpts.specialMeta !== undefined) ? specialOpts.specialMeta : 2;
                     this.shieldLayerMaxHp = Math.max(2, Math.ceil(this.maxHp * 0.55));
                     this.shieldHp = this.shieldLayers > 0 ? this.shieldLayerMaxHp : 0;
+                } else if (this.specialType === 'blink') {
+                    const initMeta = (specialOpts && specialOpts.specialMeta !== undefined) ? specialOpts.specialMeta : 0;
+                    this.blinkState = (initMeta % 2) === 1 ? 1 : 0;
+                    this.blinkCount = Math.floor(initMeta / 2);
                 }
             }
             getSpecialSyncMeta() {
                 if (this.specialType === 'enc') return this.shieldLayers;
                 if (this.specialType === 'aim') return this.aimState;
+                if (this.specialType === 'blink') return (this.blinkCount || 0) * 2 + (this.blinkState === 1 ? 1 : 0);
                 return 0;
             }
             applySpecialSyncMeta(type, meta) {
@@ -2191,6 +2228,9 @@
                         this.shieldLayerMaxHp = Math.max(2, Math.ceil(this.maxHp * 0.55));
                         this.shieldLayers = meta !== undefined ? meta : 2;
                         this.shieldHp = this.shieldLayers > 0 ? this.shieldLayerMaxHp : 0;
+                    } else if (normType === 'blink' && meta !== undefined) {
+                        this.blinkState = (meta % 2) === 1 ? 1 : 0;
+                        this.blinkCount = Math.floor(meta / 2);
                     }
                 }
                 if (this.specialType === 'enc' && meta !== undefined) {
@@ -2203,6 +2243,23 @@
                 } else if (this.specialType === 'aim' && meta !== undefined) {
                     this.aimState = meta;
                     this.configureSpecialVisuals();
+                } else if (this.specialType === 'blink' && meta !== undefined) {
+                    const newCharging = (meta % 2) === 1;
+                    const newCount = Math.floor(meta / 2);
+                    if (newCount > (this.blinkCount || 0)) {
+                        const oldX = this.x, oldY = this.y;
+                        this.x = this.serverX;
+                        this.y = this.serverY;
+                        this.blinkFromX = oldX;
+                        this.blinkFromY = oldY;
+                        this.blinkEffectTimer = 380;
+                        createExplosion(oldX, oldY, '#c084fc', 10);
+                        createExplosion(this.x, this.y, '#e879f9', 14);
+                        state.rings.push(new WaveRing(oldX, oldY, 34, '#a855f7'));
+                        state.rings.push(new WaveRing(this.x, this.y, 44, '#e879f9'));
+                    }
+                    this.blinkState = newCharging ? 1 : 0;
+                    this.blinkCount = newCount;
                 }
             }
             pickCoopAimTarget(mainX) {
@@ -2238,6 +2295,7 @@
             }
             update(dt) {
                 if (this.immuneFlash > 0) this.immuneFlash = Math.max(0, this.immuneFlash - dt);
+                if (this.blinkEffectTimer > 0) this.blinkEffectTimer = Math.max(0, this.blinkEffectTimer - dt);
                 if (isPvpMode()) {
                     if (state.isHost) {
                         const tHp = (this.targetUid && state.playersHp && state.playersHp[this.targetUid] !== undefined) ? state.playersHp[this.targetUid] : 5;
@@ -2303,6 +2361,7 @@
 
                     if (this.stunTime > 0) {
                         this.stunTime -= dt/1000;
+                        if (this.specialType === 'blink') this.blinkState = 0;
                     } else {
                         let slowFact = state.mode === 'coop' ? state.coopTotalSlow : state.passives.slow;
                         let speedMult = 1 - (slowFact * 0.1);
@@ -2327,6 +2386,42 @@
                                         this.vx = Math.max(dashSpd * 0.68, Math.cos(ang) * dashSpd);
                                         this.vy = Math.sin(ang) * dashSpd;
                                         createExplosion(this.x, this.y, '#ec4899', 10);
+                                    }
+                                    this.serverX = this.x; this.serverY = this.y;
+                                    return;
+                                }
+                            } else if (this.specialType === 'blink' && this.blinkState === 1) {
+                                if (this.x <= 25 || this.x >= mainX - 155) {
+                                    this.blinkState = 0;
+                                } else {
+                                    this.blinkChargeTimer -= dt;
+                                    this.stuckTimer = 0;
+                                    this.lastProgressX = this.x;
+                                    if (this.blinkChargeTimer <= 0) {
+                                        const oldX = this.x, oldY = this.y;
+                                        let nx = Math.min(mainX - 85, this.x + 90 + Math.random() * 25);
+                                        let ny = Math.max(65, Math.min(canvas.height - 65, this.y + (Math.random() - 0.5) * 90));
+                                        if (state.players) {
+                                            state.players.forEach(uid => {
+                                                const tc = getPlayerTowerCoords(uid);
+                                                if (tc.ok && Math.hypot(nx - tc.x, ny - tc.y) < 68) {
+                                                    ny = tc.y > canvas.height / 2 ? Math.max(65, tc.y - 75) : Math.min(canvas.height - 65, tc.y + 75);
+                                                }
+                                            });
+                                        }
+                                        this.x = nx; this.y = ny;
+                                        this.lastProgressX = this.x; this.stuckTimer = 0;
+                                        let newZone = Math.floor(Math.max(0, this.x) / canvas.width);
+                                        if (newZone > this.currentZone && newZone < state.players.length) this.currentZone = newZone;
+                                        this.blinkFromX = oldX; this.blinkFromY = oldY;
+                                        this.blinkEffectTimer = 380;
+                                        this.blinkState = 0;
+                                        this.blinkCount = (this.blinkCount || 0) + 1;
+                                        createExplosion(oldX, oldY, '#c084fc', 10);
+                                        createExplosion(this.x, this.y, '#e879f9', 14);
+                                        state.rings.push(new WaveRing(oldX, oldY, 34, '#a855f7'));
+                                        state.rings.push(new WaveRing(this.x, this.y, 44, '#e879f9'));
+                                        playSound('type');
                                     }
                                     this.serverX = this.x; this.serverY = this.y;
                                     return;
@@ -2372,6 +2467,15 @@
                                 this.currentZone = newZone;
                                 this.vy = (Math.random() - 0.5) * this.vx * 1.2;
                             }
+
+                            if (this.specialType === 'blink' && !isEndgameRush && this.x > 25 && this.x < mainX - 165) {
+                                this.blinkCooldown -= dt;
+                                if (this.blinkCooldown <= 0) {
+                                    this.blinkState = 1;
+                                    this.blinkChargeTimer = 240;
+                                    this.blinkCooldown = 1900 + Math.random() * 500;
+                                }
+                            }
                         } else {
                             const effMult = Math.max(0.2, speedMult);
                             if (this.specialType === 'aim') {
@@ -2414,6 +2518,55 @@
                                 this.zigPhase = newPhase;
                                 this.x += stepX + perpX * dWave;
                                 this.y += stepY + perpY * dWave;
+                            } else if (this.specialType === 'blink') {
+                                const distToTower = Math.hypot(state.towerX - this.x, state.towerY - this.y);
+                                const insideView = (this.x > 30 && this.x < canvas.width - 30 && this.y > 30 && this.y < canvas.height - 30);
+                                if (this.blinkState === 1) {
+                                    if (!insideView || distToTower <= 105) {
+                                        this.blinkState = 0;
+                                        this.x += this.vx * effMult;
+                                        this.y += this.vy * effMult;
+                                    } else {
+                                        this.blinkChargeTimer -= dt;
+                                        if (this.blinkChargeTimer <= 0) {
+                                            const oldX = this.x, oldY = this.y;
+                                            const ang = Math.atan2(state.towerY - this.y, state.towerX - this.x) + (Math.random() - 0.5) * 0.6;
+                                            const step = Math.min(105, Math.max(55, distToTower - 68));
+                                            let nx = Math.max(35, Math.min(canvas.width - 35, this.x + Math.cos(ang) * step));
+                                            let ny = Math.max(35, Math.min(canvas.height - 35, this.y + Math.sin(ang) * step));
+                                            const afterDist = Math.hypot(nx - state.towerX, ny - state.towerY);
+                                            if (afterDist < 68 && afterDist > 0.01) {
+                                                nx = state.towerX + ((nx - state.towerX) / afterDist) * 68;
+                                                ny = state.towerY + ((ny - state.towerY) / afterDist) * 68;
+                                            }
+                                            this.x = nx; this.y = ny;
+                                            const spd = Math.hypot(this.vx, this.vy) || this.baseSpeed || 0.45;
+                                            const reAim = Math.atan2(state.towerY - this.y, state.towerX - this.x);
+                                            this.vx = Math.cos(reAim) * spd;
+                                            this.vy = Math.sin(reAim) * spd;
+                                            this.blinkFromX = oldX; this.blinkFromY = oldY;
+                                            this.blinkEffectTimer = 380;
+                                            this.blinkState = 0;
+                                            this.blinkCount = (this.blinkCount || 0) + 1;
+                                            createExplosion(oldX, oldY, '#c084fc', 10);
+                                            createExplosion(this.x, this.y, '#e879f9', 14);
+                                            state.rings.push(new WaveRing(oldX, oldY, 34, '#a855f7'));
+                                            state.rings.push(new WaveRing(this.x, this.y, 44, '#e879f9'));
+                                            playSound('type');
+                                        }
+                                    }
+                                } else {
+                                    this.x += this.vx * effMult;
+                                    this.y += this.vy * effMult;
+                                    if (insideView && distToTower > 115) {
+                                        this.blinkCooldown -= dt;
+                                        if (this.blinkCooldown <= 0) {
+                                            this.blinkState = 1;
+                                            this.blinkChargeTimer = 240;
+                                            this.blinkCooldown = 1900 + Math.random() * 500;
+                                        }
+                                    }
+                                }
                             } else {
                                 this.x += this.vx * effMult;
                                 this.y += this.vy * effMult;
@@ -2484,6 +2637,35 @@
                 ctx.save(); ctx.translate(this.x, this.y);
                 if (isMyOwnPvpUnit) ctx.globalAlpha = 0.62;
 
+                // BLINK 短距離閃現殘影與蓄力光環特效
+                if (!isPvpMode() && this.specialType === 'blink') {
+                    if (this.blinkEffectTimer > 0) {
+                        const ox = this.blinkFromX - this.x, oy = this.blinkFromY - this.y;
+                        ctx.save();
+                        ctx.globalAlpha = Math.max(0, (this.blinkEffectTimer / 380) * 0.65);
+                        ctx.strokeStyle = '#e879f9';
+                        ctx.lineWidth = 2;
+                        ctx.setLineDash([5, 4]);
+                        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(0, 0); ctx.stroke();
+                        ctx.setLineDash([]);
+                        ctx.fillStyle = 'rgba(168, 85, 247, 0.35)';
+                        ctx.strokeStyle = '#f0abfc';
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath();
+                        ctx.roundRect(ox - this.width / 2, oy - this.height / 2, this.width, this.height, 4);
+                        ctx.fill(); ctx.stroke();
+                        ctx.restore();
+                    }
+                    if (this.blinkState === 1) {
+                        ctx.save();
+                        ctx.strokeStyle = '#f0abfc';
+                        ctx.lineWidth = 2.2;
+                        ctx.setLineDash([6, 4]);
+                        ctx.beginPath(); ctx.arc(0, 0, 26 + Math.sin(Date.now() / 45) * 4, 0, Math.PI * 2); ctx.stroke();
+                        ctx.restore();
+                    }
+                }
+
                 // AIM 半路瞄準鎖定線與準星特效
                 if (!isPvpMode() && this.specialType === 'aim' && this.aimState === 1) {
                     let tx = state.mode === 'coop' ? (this.aimTargetX || (this.x + 280)) : state.towerX;
@@ -2528,6 +2710,7 @@
                 else if (this.specialType === 'zig') { ctx.shadowColor = '#22d3ee'; ctx.shadowBlur = 12; }
                 else if (this.specialType === 'zip' || this.specialType === 'zip_child') { ctx.shadowColor = '#22c55e'; ctx.shadowBlur = 11; }
                 else if (this.specialType === 'enc') { ctx.shadowColor = '#3b82f6'; ctx.shadowBlur = 13; }
+                else if (this.specialType === 'blink') { ctx.shadowColor = '#d946ef'; ctx.shadowBlur = this.blinkState === 1 ? 20 : 13; }
                 else if (this.isRushing) { ctx.shadowColor = '#f97316'; ctx.shadowBlur = 14; }
                 else if (this.dotDmg > 0) { ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 5; }
 
@@ -2550,6 +2733,9 @@
                     bodyFill = '#16a34a'; bodyStroke = '#bbf7d0';
                 } else if (this.specialType === 'enc') {
                     bodyFill = '#1d4ed8'; bodyStroke = '#93c5fd';
+                } else if (this.specialType === 'blink') {
+                    bodyFill = (this.blinkState === 1 && Math.floor(Date.now() / 55) % 2 === 0) ? '#d946ef' : '#7e22ce';
+                    bodyStroke = '#f5d0fe';
                 } else if (this.isRushing) {
                     bodyFill = '#ea580c'; bodyStroke = '#fde047';
                 }
@@ -2647,6 +2833,10 @@
                 } else if (this.specialType === 'enc') {
                     ctx.font = '900 9.5px sans-serif';
                     ctx.fillText('ENC', 0, 0);
+                } else if (this.specialType === 'blink') {
+                    ctx.font = '900 8.5px sans-serif';
+                    ctx.fillStyle = '#fae8ff';
+                    ctx.fillText('BLINK', 0, 0);
                 } else {
                     ctx.font = '8px sans-serif';
                     ctx.fillText(this.isRushing ? 'FAST' : 'FILE', 0, 0);
@@ -4684,6 +4874,91 @@
             }
         }
 
+        function hashLbToken(str, seed = 0) {
+            let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+            for (let i = 0, ch; i < str.length; i++) {
+                ch = str.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+        }
+
+        async function verifyResetLbPassword(pwd) {
+            if (!pwd) return false;
+            if (hashLbToken('kd_lb_s1#' + pwd, 137) !== 4097453990651551 || hashLbToken('kd_lb_s2#' + pwd, 991) !== 8646942294204189) {
+                return false;
+            }
+            if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+                const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode('kd_honor_reset_salt_v1#' + pwd));
+                const hex = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+                return hex === 'dd542afea4b4c95e33eb904edcd76ea6bf932d0f4983a28601f62e676fc8fe27';
+            }
+            return true;
+        }
+
+        function openResetLbModal() {
+            if (!isFirebaseReady) return showToast('Firebase 連線異常，無法重置排行榜');
+            const modal = document.getElementById('resetLbModal');
+            const input = document.getElementById('resetLbPasswordInput');
+            if (!modal || !input) return;
+            input.value = '';
+            modal.classList.remove('hidden');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeResetLbModal() {
+            const modal = document.getElementById('resetLbModal');
+            const input = document.getElementById('resetLbPasswordInput');
+            if (input) input.value = '';
+            if (modal) modal.classList.add('hidden');
+        }
+
+        async function confirmResetLeaderboards() {
+            if (!isFirebaseReady) return showToast('Firebase 連線異常，無法重置排行榜');
+            const input = document.getElementById('resetLbPasswordInput');
+            const btn = document.getElementById('btnConfirmResetLb');
+            const rawPwd = input ? input.value.trim() : '';
+            if (input) input.value = '';
+            if (!rawPwd) return showToast('⚠️ 請輸入管理員密碼');
+
+            const isValid = await verifyResetLbPassword(rawPwd);
+            if (!isValid) {
+                showToast('❌ 密碼錯誤，無法重置榮譽榜！');
+                if (input) input.focus();
+                return;
+            }
+
+            if (btn) {
+                btn.disabled = true;
+                btn.innerText = '重置中...';
+            }
+            try {
+                const [snapSingle, snapCoop] = await Promise.all([
+                    getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard_single')),
+                    getDocs(collection(db, 'artifacts', appId, 'public', 'data', 'leaderboard_coop'))
+                ]);
+                const deletePromises = [];
+                snapSingle.forEach(d => deletePromises.push(deleteDoc(d.ref)));
+                snapCoop.forEach(d => deletePromises.push(deleteDoc(d.ref)));
+                await Promise.all(deletePromises);
+
+                closeResetLbModal();
+                showToast('✅ 榮譽排行榜已成功重置！');
+                await fetchLeaderboards();
+            } catch (err) {
+                console.error(err);
+                showToast('❌ 重置失敗，請檢查網路或資料庫權限');
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerText = '確認重置';
+                }
+            }
+        }
+
         // ==================== 房間連線邏輯 ====================
         async function hostRoom() {
             state.mode = 'coop'; state.isHost = true; state.coopSubMode = 'relay';
@@ -5927,6 +6202,13 @@
         document.getElementById('btnTutorialContinue').addEventListener('click', () => startTutorialGame(getSavedTutorialProgress()));
         document.getElementById('btnRetryTutorial').addEventListener('click', retryTutorialStage);
         document.getElementById('btnLeaderboard').addEventListener('click', fetchLeaderboards);
+        document.getElementById('btnOpenResetLb').addEventListener('click', openResetLbModal);
+        document.getElementById('btnCancelResetLb').addEventListener('click', closeResetLbModal);
+        document.getElementById('btnConfirmResetLb').addEventListener('click', confirmResetLeaderboards);
+        document.getElementById('resetLbPasswordInput').addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') { ev.preventDefault(); confirmResetLeaderboards(); }
+            else if (ev.key === 'Escape') { ev.preventDefault(); closeResetLbModal(); }
+        });
         document.getElementById('btnSingle').addEventListener('click', startSingleGame);
         document.getElementById('btnHost').addEventListener('click', hostRoom);
         document.getElementById('btnJoin').addEventListener('click', joinRoom);
