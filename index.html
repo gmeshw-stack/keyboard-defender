@@ -411,8 +411,8 @@
     </div>
 
     <!-- 升級選擇畫面 -->
-    <div id="upgradeModal" class="absolute top-0 left-0 w-full h-full bg-black/80 backdrop-blur-md flex flex-col items-center justify-center z-40 hidden pointer-events-auto">
-        <div class="max-w-5xl w-full p-4 flex flex-col items-center">
+    <div id="upgradeModal" class="absolute top-0 left-0 w-full h-full bg-black/80 backdrop-blur-md flex flex-col items-center justify-center z-40 hidden pointer-events-auto overflow-y-auto py-6">
+        <div class="max-w-5xl w-full p-4 flex flex-col items-center my-auto">
             <h2 id="upgradeTitle" class="text-3xl md:text-4xl font-black text-yellow-400 mb-2 text-center drop-shadow-[0_0_10px_rgba(250,204,21,0.5)]">系統升級！選擇一項強化</h2>
             <div id="upgradeTimerBanner" class="hidden mb-2 px-5 py-1.5 rounded-full border border-amber-400/60 bg-slate-900/90 text-amber-300 font-mono font-bold text-sm md:text-base shadow-lg">
                 ⏱️ 選擇時限倒數：03:00（時間到未動作將自動移出房間）
@@ -732,7 +732,8 @@
             'autoclick': { id: 'autoclick', name: '背景處理', short: '背景', desc: '定期自動電擊防區內一名敵人', max: 5, color: '#2dd4bf' },
             'cloud': { id: 'cloud', name: '雲端同步', short: '雲端', desc: '每 60 秒個人塔自動恢復 1 點血量', max: 1, color: '#38bdf8' },
             'aura': { id: 'aura', name: '散熱系統', short: '散熱', desc: '自身塔產生力場，進入的敵人大幅減速', max: 3, color: '#94a3b8' },
-            'maxHp': { id: 'maxHp', name: '硬碟擴充', short: '擴充', desc: '生命最大值增加 1 並恢復 1 點血量（不會補滿）', max: 999, color: '#f472b6' }
+            'maxHp': { id: 'maxHp', name: '硬碟擴充', short: '擴充', desc: '生命最大值增加 1 並恢復 1 點血量（不會補滿）', max: 999, color: '#f472b6' },
+            'choices': { id: 'choices', name: '多核並行', short: '多核', desc: '升級選擇額外多 1 個選項（最高 6 選 1）', max: 3, color: '#fbbf24' }
         };
 
         const TUTORIAL_WEAPONS = ['laser', 'machinegun', 'bomb', 'laserwall', 'typing', 'scroll', 'ctrlx', 'ctrlc', 'ctrlv', 'bounce', 'space', 'at', 'del', 'enter', 'select'];
@@ -1502,7 +1503,7 @@
             
             unlockedWeapons: ['laser'],
             weaponUpgrades: { laser: [], bomb: [], typing: [], ctrlx: [], ctrlc: [], ctrlv: [], space: [], at: [], machinegun: [], laserwall: [], del: [], scroll: [], enter: [], bounce: [], select: [] },
-            passives: { maxHp: 0, cd: 0, crit: 0, dodge: 0, slow: 0, thorns: 0, autoclick: 0, cloud: 0, aura: 0 },
+            passives: { maxHp: 0, cd: 0, crit: 0, dodge: 0, slow: 0, thorns: 0, autoclick: 0, cloud: 0, aura: 0, choices: 0 },
             
             lastAutoclickTime: 0, lastCloudTime: 0,
             mouseX: -100, mouseY: -100, lastMouseX: -100, lastMouseY: -100, 
@@ -3461,9 +3462,12 @@
             const pColor = COOP_PLAYER_COLORS[(ev.pIdx || 0) % COOP_PLAYER_COLORS.length];
             if (ev.fxType === 'mg') {
                 const scatter = ev.scatter || 1;
+                const baseAng = Math.atan2(ev.ty - ev.sy, ev.tx - ev.sx);
                 for (let s = 0; s < scatter; s++) {
-                    const offset = (s - Math.floor(scatter / 2)) * 30;
-                    state.bullets.push(new Bullet(ev.sx, ev.sy, ev.tx + offset, ev.ty + offset, 15, 0, ev.pierce || 0, pColor, true));
+                    const ang = baseAng + (s - Math.floor(scatter / 2)) * 0.11;
+                    const tx = ev.sx + Math.cos(ang) * 300;
+                    const ty = ev.sy + Math.sin(ang) * 300;
+                    state.bullets.push(new Bullet(ev.sx, ev.sy, tx, ty, 15, 0, ev.pierce || 0, pColor, true));
                 }
                 playSound('shoot');
             } else if (ev.fxType === 'bounce') {
@@ -3495,7 +3499,7 @@
                 }
                 playSound('wave');
             } else if (ev.fxType === 'ctrlv') {
-                state.vweapons.push(new VWeapon(ev.x, ev.y, ev.size || 200, 0, false, ev.tx, ev.ty, true));
+                state.vweapons.push(new VWeapon(ev.x, ev.y, ev.size || 200, 0, 0, ev.tx, ev.ty, true));
                 playSound('laser');
             } else if (ev.fxType === 'enter') {
                 state.beams.push(new Beam(ev.sx, ev.sy, ev.ex, ev.ey, ev.w || 60, '#f59e0b'));
@@ -4000,7 +4004,11 @@
                     while (state.exp >= state.expNeeded) {
                         state.exp -= state.expNeeded;
                         state.level++;
-                        const expMult = state.level >= 10 ? 1.25 : 1.5;
+                        let expMult = 1.5;
+                        if (state.level >= 25) expMult = 1.10;
+                        else if (state.level >= 20) expMult = 1.15;
+                        else if (state.level >= 15) expMult = 1.20;
+                        else if (state.level >= 10) expMult = 1.25;
                         state.expNeeded = Math.floor(state.expNeeded * expMult);
                         gainedLevels++;
                     }
@@ -4283,15 +4291,18 @@
                         if (tryPvpSummonCommand('machinegun')) state.pvpLeftHoldFired = true;
                     }
                 } else if (!state.isDead && state.isLeftMouseDown && state.unlockedWeapons.includes('machinegun') && timestamp - state.lastMgShot > (isPvpMode() ? 100 : (150 - getWeaponUpgLevel('machinegun','mg_speed')*25))) {
-                    let scatter = getWeaponUpgLevel('machinegun','mg_scatter') > 0 ? 3 : 1;
+                    let scatter = 1 + getWeaponUpgLevel('machinegun','mg_scatter') * 2;
                     let calLvl = getWeaponUpgLevel('machinegun','mg_caliber');
                     let expLvl = getWeaponUpgLevel('machinegun','mg_explosive');
                     let mgDmg = 2 + calLvl * 1.5;
                     let mgRad = 4 + calLvl * 1.5;
                     let mgKb = calLvl * 12;
+                    let baseAng = Math.atan2(state.mouseY - state.towerY, state.mouseX - state.towerX);
                     for (let s=0; s<scatter; s++) {
-                        let offset = (s - Math.floor(scatter/2)) * 30;
-                        state.bullets.push(new Bullet(state.towerX, state.towerY, state.mouseX + offset, state.mouseY + offset, 15, mgDmg, getWeaponUpgLevel('machinegun','mg_pierce'), '#facc15', false, mgRad, mgKb, expLvl));
+                        let ang = baseAng + (s - Math.floor(scatter/2)) * 0.11;
+                        let tx = state.towerX + Math.cos(ang) * 300;
+                        let ty = state.towerY + Math.sin(ang) * 300;
+                        state.bullets.push(new Bullet(state.towerX, state.towerY, tx, ty, 15, mgDmg, getWeaponUpgLevel('machinegun','mg_pierce'), '#facc15', false, mgRad, mgKb, expLvl));
                     }
                     if (isSharedArena()) {
                         sendSharedFx('mg', { sx: Math.round(state.towerX), sy: Math.round(state.towerY), tx: Math.round(state.mouseX), ty: Math.round(state.mouseY), scatter, pierce: getWeaponUpgLevel('machinegun','mg_pierce') });
@@ -4558,13 +4569,15 @@
                                 if (state.mode === 'coop') {
                                     const mainSafeX = getGameWidth() - 130;
                                     if (!isPvpMode() && state.isHost && enemy.x < mainSafeX) {
-                                        if (w.stun > 0) enemy.stunTime = w.stun;
+                                        if (w.stun > 0) enemy.stunTime = Math.max(enemy.stunTime, w.stun);
                                         let zStart = Math.floor(Math.max(0, enemy.x) / canvas.width) * canvas.width;
                                         enemy.x = Math.max(zStart + 15, enemy.x - 65);
                                         enemy.vx = Math.abs(enemy.vx);
+                                    } else if (!state.isHost && w.stun > 0) {
+                                        sendCoopAction('aoe_stun', {x: enemy.x, y: enemy.y, r: 28, stun: w.stun, wId: 'laserwall'});
                                     }
                                 } else {
-                                    if (w.stun > 0) enemy.stunTime = w.stun;
+                                    if (w.stun > 0) enemy.stunTime = Math.max(enemy.stunTime, w.stun);
                                     enemy.vx *= -1;
                                 }
                                 if ((w.arcLvl || 0) > 0) {
@@ -4589,7 +4602,10 @@
                             let dist2 = distPointToSegment(enemy.x, enemy.y, vw.x, vw.y, vw.x + vw.size/2, vw.y - vw.size);
                             let hitThickness = 20; 
                             if (dist1 < hitThickness + enemy.width/2 || dist2 < hitThickness + enemy.width/2) {
-                                if (enemy.takeDamage(vw.dmg, 'ctrlv') && vw.stun) enemy.stunTime = 1;
+                                if (enemy.takeDamage(vw.dmg, 'ctrlv') && vw.stun > 0) {
+                                    enemy.stunTime = Math.max(enemy.stunTime, vw.stun);
+                                    if (state.mode === 'coop' && !state.isHost) sendCoopAction('aoe_stun', {x: enemy.x, y: enemy.y, r: 28, stun: vw.stun, wId: 'ctrlv'});
+                                }
                                 vw.hitIds.add(enemy.id);
                             }
                         }
@@ -4927,11 +4943,15 @@
             });
             pool.push({ type: 'heal', title: '系統修復', desc: '立即恢復 2 點血量', color: '#10b981' });
             
-            pool = pool.sort(() => 0.5 - Math.random()).slice(0, 3);
+            const choiceCount = Math.min(6, 3 + (state.passives.choices || 0));
+            optionsContainer.className = choiceCount === 4
+                ? 'grid grid-cols-1 md:grid-cols-2 gap-4 w-full'
+                : (choiceCount > 4 ? 'grid grid-cols-1 md:grid-cols-3 gap-4 w-full' : 'grid grid-cols-1 md:grid-cols-3 gap-6 w-full');
+            pool = pool.sort(() => 0.5 - Math.random()).slice(0, choiceCount);
 
             pool.forEach(opt => {
                 const card = document.createElement('div');
-                card.className = 'upgrade-card bg-slate-800 p-6 rounded-2xl border-2 border-slate-600 cursor-pointer flex flex-col items-center text-center transition-all w-full';
+                card.className = `upgrade-card bg-slate-800 ${choiceCount > 3 ? 'p-5' : 'p-6'} rounded-2xl border-2 border-slate-600 cursor-pointer flex flex-col items-center text-center transition-all w-full`;
                 card.style.borderTopColor = opt.color;
                 card.innerHTML = `<h3 class="text-xl font-bold mb-2" style="color:${opt.color}">${opt.title}</h3><p class="text-slate-300 text-sm">${opt.desc}</p>`;
                 card.onclick = () => {
@@ -5880,7 +5900,8 @@
                             state.rings.push(new WaveRing(mb.x, mb.y, r, '#a855f7'));
                             playSound('destroy');
                             
-                            if (getWeaponUpgLevel('typing','type_heal') > 0 && Math.random() < 0.3) {
+                            const typeHealLvl = getWeaponUpgLevel('typing','type_heal');
+                            if (typeHealLvl > 0 && Math.random() < (0.15 + typeHealLvl * 0.15)) {
                                 if (state.mode === 'coop') sendCoopAction('heal_tower', {uid: userId, amt:1});
                                 else { state.hp = Math.min(state.maxHp, state.hp + 1); updateUI(); }
                             }
@@ -5933,7 +5954,8 @@
                         if (state.mode === 'coop') sendCoopAction('bomb', {x: state.towerX, y: state.towerY, r: nr, dmg: ndmg, wId: 'space'});
                         else state.enemies.slice().forEach(en => { if (Math.hypot(en.x - state.towerX, en.y - state.towerY) < nr) en.takeDamage(ndmg, 'space'); });
                     }
-                    if (getWeaponUpgLevel('space','space_heal') > 0 && Math.random() < 0.5) {
+                    const spaceHealLvl = getWeaponUpgLevel('space','space_heal');
+                    if (spaceHealLvl > 0 && Math.random() < (0.25 + spaceHealLvl * 0.25)) {
                         if (state.mode === 'coop') sendCoopAction('heal_tower', {uid: userId, amt:1});
                         else { state.hp = Math.min(state.maxHp, state.hp + 1); updateUI(); }
                     }
@@ -5969,7 +5991,8 @@
                     let corLvl = getWeaponUpgLevel('at','at_corrupt');
                     let dotD = corLvl > 0 ? (2 + corLvl * 2) : 0;
                     let dotT = corLvl > 0 ? (3 + corLvl) : 0;
-                    if (getWeaponUpgLevel('at','at_heal') > 0 && Math.random() < 0.4) {
+                    const atHealLvl = getWeaponUpgLevel('at','at_heal');
+                    if (atHealLvl > 0 && Math.random() < (0.20 + atHealLvl * 0.20)) {
                         if (state.mode === 'coop') sendCoopAction('heal_tower', {uid: userId, amt: 1});
                         else { state.hp = Math.min(state.maxHp, state.hp + 1); updateUI(); }
                     }
@@ -6049,7 +6072,8 @@
                     state.lastEnterTime = performance.now(); playSound('laser');
                     let dmg = 100 + getWeaponUpgLevel('enter','enter_dmg')*50;
                     let width = 60 + getWeaponUpgLevel('enter','enter_width')*30;
-                    let stun = getWeaponUpgLevel('enter','enter_stun') > 0 ? 2 : 0;
+                    const enterStunLvl = getWeaponUpgLevel('enter','enter_stun');
+                    let stun = enterStunLvl > 0 ? (1 + enterStunLvl * 1.0) : 0;
                     let multiLvl = getWeaponUpgLevel('enter','enter_multi');
                     
                     let baseAngle = Math.atan2(state.mouseY - state.towerY, state.mouseX - state.towerX);
@@ -6120,8 +6144,9 @@
                                 if (state.mode === 'coop' && !state.isHost) sendCoopAction('damage', {id: en.id, dmg: finalDmg, wId: 'ctrlx'});
                                 else en.takeDamage(finalDmg, 'ctrlx');
                                 
-                                if (en.hp > 0 && getWeaponUpgLevel('ctrlx','cut_bleed') > 0) {
-                                    en.dotDmg = Math.max(en.dotDmg, 1 + pwrLvl); en.dotDuration = Math.max(en.dotDuration, getWeaponUpgLevel('ctrlx','cut_bleed')*2);
+                                const bleedLvl = getWeaponUpgLevel('ctrlx','cut_bleed');
+                                if (en.hp > 0 && bleedLvl > 0) {
+                                    en.dotDmg = Math.max(en.dotDmg, bleedLvl * 1.5 + pwrLvl); en.dotDuration = Math.max(en.dotDuration, bleedLvl * 2);
                                 }
                             }
                         });
@@ -6175,7 +6200,7 @@
                         state.ctrlVActive = true; playSound('laser');
                         let size = 200 + getWeaponUpgLevel('ctrlv','paste_size')*50;
                         let dmg = 2 + getWeaponUpgLevel('ctrlv','paste_dmg')*2;
-                        let stun = getWeaponUpgLevel('ctrlv','paste_stun') > 0;
+                        let stun = getWeaponUpgLevel('ctrlv','paste_stun') * 1.0;
                         const spawnV = (vx, vy) => {
                             if (isPvpMode()) {
                                 const myLocalV = state.vweapons.filter(vw => !vw.visualOnly);
@@ -6494,12 +6519,13 @@
             
             // 雷射牆繪製
             if (state.isLeftMouseDown && state.unlockedWeapons.includes('laserwall')) {
-                let maxDrawTime = getWeaponUpgLevel('laserwall','wall_time') > 0 ? 2000 : 1000;
+                let wallTimeLvl = getWeaponUpgLevel('laserwall','wall_time');
+                let maxDrawTime = 1000 + wallTimeLvl * 700;
                 if (performance.now() - state.wallDrawStartTime < maxDrawTime) {
                     if (Math.hypot(state.mouseX - state.lastWallX, state.mouseY - state.lastWallY) > 20) {
-                        let life = 3000 + getWeaponUpgLevel('laserwall','wall_time')*3000;
+                        let life = 3000 + wallTimeLvl * 3000;
                         let dmg = 1 + getWeaponUpgLevel('laserwall','wall_dmg')*2;
-                        let stun = getWeaponUpgLevel('laserwall','wall_stun') > 0 ? 1 : 0;
+                        let stun = getWeaponUpgLevel('laserwall','wall_stun') * 1.0;
                         let thickLvl = getWeaponUpgLevel('laserwall','wall_thick');
                         let arcLvl = getWeaponUpgLevel('laserwall','wall_arc');
                         state.walls.push(new WallSegment(state.lastWallX, state.lastWallY, state.mouseX, state.mouseY, life, dmg, stun, false, thickLvl, arcLvl));
