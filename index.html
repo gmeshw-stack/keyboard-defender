@@ -246,7 +246,7 @@
             <div class="flex-1 text-left flex flex-col">
                 <h2 class="text-4xl font-black text-blue-400 mb-2">鍵鼠防衛戰</h2>
                 <h3 class="text-xl text-yellow-400 mb-1 font-bold">ROGUE-LIKE 檔案特訓</h3>
-                <p class="text-xs text-emerald-300/90 mb-3 font-semibold">✨ 最新版本：修正被動(背景/雲端/散熱/爆擊/反傷)與武器強化(@擊退/光牆/貼上快取/集束/合作灼燒流血)失效問題</p>
+                <p class="text-xs text-emerald-300/90 mb-3 font-semibold">✨ 最新版本：雷射牆繪製時間縮短 40%，新增亡語自爆敵人「邏輯炸彈 (.BOMB)」</p>
                 <div class="text-slate-300 leading-relaxed bg-slate-900 p-4 rounded-xl border border-slate-700 flex-1 overflow-y-auto max-h-64">
                     <p class="mb-2">⚠️ 系統警告：大量垃圾檔案試圖癱瘓主機！</p>
                     <ul class="list-disc pl-5 space-y-2 text-sm mb-4">
@@ -707,17 +707,17 @@
          *  ==================== */
         const WEAPONS = {
             'laser': { id: 'laser', name: '雷射滑鼠', short: '雷射', tip: '【預設開啟】滑鼠游標滑過敵人造成持續傷害。', color: '#3b82f6', upgrades: [{ id: 'laser_width', name: '寬度強化', desc: '雷射變寬並延長留存時間', max: 3 }, { id: 'laser_freq', name: '高頻雷射', desc: '傷害提升', max: 4 }, { id: 'laser_split', name: '光譜折射', desc: '自動折射', max: 3 }, { id: 'laser_range', name: '遠距聚焦', desc: '雷射最大射程大幅延伸', max: 3 }, { id: 'laser_burn', name: '熱能灼燒', desc: '命中附加持續高溫灼燒與微麻痺', max: 3 }] },
-            'machinegun': { id: 'machinegun', name: '機槍', short: '機槍', tip: '【按住左鍵】連續掃射。', color: '#facc15', upgrades: [{ id: 'mg_speed', name: '射速提升', desc: '射擊加快', max: 4 }, { id: 'mg_pierce', name: '穿甲彈', desc: '穿透敵人', max: 3 }, { id: 'mg_scatter', name: '散射機槍', desc: '增加子彈', max: 3 }, { id: 'mg_caliber', name: '重型口徑', desc: '子彈傷害與彈體加大並附帶擊退', max: 4 }, { id: 'mg_explosive', name: '爆裂彈頭', desc: '子彈命中時引發小範圍爆破傷害', max: 3 }] },
-            'laserwall': { id: 'laserwall', name: '雷射牆', short: '光牆', tip: '【按住左鍵拖曳】畫出阻擋並傷害敵人的光牆。', color: '#14b8a6', upgrades: [{ id: 'wall_time', name: '持久電池', desc: '存續延長', max: 3 }, { id: 'wall_dmg', name: '高能電網', desc: '傷害提升', max: 4 }, { id: 'wall_stun', name: '致盲光牆', desc: '觸碰暈眩', max: 3 }, { id: 'wall_thick', name: '寬幅屏障', desc: '光牆變粗且可重複電擊觸碰敵人', max: 3 }, { id: 'wall_arc', name: '電弧脈衝', desc: '敵人觸碰光牆時釋放範圍電擊震波', max: 3 }] },
+            'machinegun': { id: 'machinegun', name: '機槍', short: '機槍', tip: '【按住左鍵】連續掃射。', color: '#facc15', upgrades: [{ id: 'mg_speed', name: '射速提升', desc: '射擊加快', max: 4 }, { id: 'mg_pierce', name: '穿甲彈', desc: '穿透敵人', max: 3 }, { id: 'mg_scatter', name: '散射機槍', desc: '增加子彈', max: 3 }, { id: 'mg_caliber', name: '重型口徑', desc: '子彈傷害與彈體加大並附帶擊退', max: 4 }, { id: 'mg_explosive', name: '爆裂彈頭', desc: '命中引發範圍爆破並定向擊退遠離主機', max: 3 }] },
+            'laserwall': { id: 'laserwall', name: '雷射牆', short: '光牆', tip: '【按住左鍵拖曳】畫出阻擋並傷害敵人的光牆。', color: '#14b8a6', upgrades: [{ id: 'wall_time', name: '持久電池', desc: '存續延長', max: 3 }, { id: 'wall_dmg', name: '高能電網', desc: '光牆電擊傷害大幅提升 (每級+5)', max: 4 }, { id: 'wall_stun', name: '致盲光牆', desc: '觸碰暈眩', max: 3 }, { id: 'wall_thick', name: '寬幅屏障', desc: '光牆變粗且可重複電擊觸碰敵人', max: 3 }, { id: 'wall_arc', name: '電弧脈衝', desc: '敵人觸碰光牆時釋放範圍電擊震波', max: 3 }] },
             'bomb': { id: 'bomb', name: '拖曳炸彈', short: '炸彈', tip: '【按住左鍵拖曳】放開投擲炸彈。', color: '#f97316', upgrades: [{ id: 'bomb_radius', name: '大當量', desc: '範圍傷害增加', max: 4 }, { id: 'bomb_fire', name: '燃燒地帶', desc: '留下燃燒區', max: 3 }, { id: 'bomb_cluster', name: '集束炸彈', desc: '分裂追蹤', max: 4 }, { id: 'bomb_shock', name: '震撼彈片', desc: '爆炸時震暈並強力擊退範圍內敵人', max: 3 }, { id: 'bomb_aftershock', name: '連鎖餘震', desc: '爆炸後於原地延遲引發二次高傷爆破', max: 3 }] },
             'typing': { id: 'typing', name: '字母爆彈', short: '爆彈', tip: '【鍵盤打字】輸入場上字母引發超大範圍爆炸。', color: '#a855f7', upgrades: [{ id: 'type_dmg', name: '超頻鍵入', desc: '傷害提升', max: 5 }, { id: 'type_heal', name: '吸血程式', desc: '機率補血', max: 3 }, { id: 'type_aoe', name: '語法擴張', desc: '爆炸範圍再大幅擴大', max: 3 }, { id: 'type_fast', name: '高速編譯', desc: '字母球生成加快且場上上限提高', max: 3 }, { id: 'type_chain', name: '遞迴閃電', desc: '引爆時額外降下連鎖閃電麻痺其他敵人', max: 3 }] },
-            'scroll': { id: 'scroll', name: '滾輪風暴', short: '滾輪', tip: '【滑鼠滾輪】以玩家為中心釋放向外擴散的衝擊波。', color: '#0ea5e9', upgrades: [{ id: 'scroll_size', name: '風暴擴張', desc: '範圍變大', max: 4 }, { id: 'scroll_dmg', name: '強烈氣旋', desc: '傷害提升', max: 4 }, { id: 'scroll_push', name: '排風系統', desc: '擊退敵人', max: 3 }, { id: 'scroll_cd', name: '順滑軸承', desc: '滾輪冷卻縮短且風暴附帶短暫暈眩', max: 3 }, { id: 'scroll_echo', name: '雙重渦流', desc: '釋放後自動擴散更大範圍的第二道氣旋', max: 3 }] },
-            'ctrlx': { id: 'ctrlx', name: 'Ctrl+X 剪下', short: '剪下', tip: '【Ctrl+X】產生 X 字剪裁。', color: '#f43f5e', upgrades: [{ id: 'cut_size', name: '全畫面剪裁', desc: '範圍超大', max: 1 }, { id: 'cut_bleed', name: '資料碎裂', desc: '敵人流血', max: 3 }, { id: 'cut_steal', name: '竊取', desc: '分數機率提升', max: 3 }, { id: 'cut_power', name: '利刃剪輯', desc: 'X字斬擊傷害與判定寬度大幅提升', max: 4 }, { id: 'cut_exec', name: '極速剪裁', desc: '冷卻縮短並直接斬殺命中後的殘血敵人', max: 3 }] },
-            'ctrlc': { id: 'ctrlc', name: 'Ctrl+C 複製', short: '複製', tip: '【Ctrl+C】召喚 C 字旋刃繞著防禦塔旋轉並向外擴散斬擊！', color: '#6366f1', upgrades: [{ id: 'copy_count', name: '多重備份', desc: '同時召喚更多 C 字旋刃', max: 3 }, { id: 'copy_size', name: '巨量複製', desc: 'C 字體積與傷害大幅提升', max: 4 }, { id: 'copy_spin', name: '高速快取', desc: '旋轉時間延長且冷卻縮短', max: 3 }, { id: 'copy_shield', name: '鏡像護盾', desc: '施放複製時為防禦塔展開短暫絕對護盾', max: 3 }, { id: 'copy_pulse', name: '同步脈衝', desc: 'C字旋刃命中時釋放震波暈眩周圍敵人', max: 3 }] },
-            'ctrlv': { id: 'ctrlv', name: 'Ctrl+V 貼上', short: '貼上', tip: '【按住 Ctrl+V】產生 V 字收縮斬。', color: '#d946ef', upgrades: [{ id: 'paste_size', name: '巨量貼上', desc: '初始範圍大', max: 3 }, { id: 'paste_dmg', name: '覆寫資料', desc: '傷害提升', max: 5 }, { id: 'paste_stun', name: '格式錯誤', desc: '命中暈眩', max: 3 }, { id: 'paste_multi', name: '批次貼上', desc: '每次施放額外連發多重V字收縮斬', max: 3 }, { id: 'paste_cache', name: '剪貼快取', desc: '冷卻縮短且收縮至防禦塔時引發爆破', max: 3 }] },
+            'scroll': { id: 'scroll', name: '滾輪風暴', short: '滾輪', tip: '【滑鼠滾輪】以玩家為中心釋放向外擴散的衝擊波。', color: '#0ea5e9', upgrades: [{ id: 'scroll_size', name: '風暴擴張', desc: '範圍變大', max: 4 }, { id: 'scroll_dmg', name: '強烈氣旋', desc: '傷害大幅提升，對散熱力場內敵人再增傷50%', max: 4 }, { id: 'scroll_push', name: '排風系統', desc: '擊退敵人', max: 3 }, { id: 'scroll_cd', name: '順滑軸承', desc: '滾輪冷卻縮短且風暴附帶短暫暈眩', max: 3 }, { id: 'scroll_echo', name: '雙重渦流', desc: '釋放後自動擴散更大範圍的第二道氣旋', max: 3 }] },
+            'ctrlx': { id: 'ctrlx', name: 'Ctrl+X 剪下', short: '剪下', tip: '【Ctrl+X】產生 X 字剪裁。', color: '#f43f5e', upgrades: [{ id: 'cut_size', name: '全畫面剪裁', desc: '範圍超大', max: 1 }, { id: 'cut_bleed', name: '資料碎裂', desc: '敵人流血', max: 3 }, { id: 'cut_steal', name: '資源回收', desc: '命中獲額外分數與經驗，並依命中數縮短冷卻', max: 3 }, { id: 'cut_power', name: '利刃剪輯', desc: '傷害與寬度大幅提升，搭配全屏剪裁追加十字斬', max: 4 }, { id: 'cut_exec', name: '極速剪裁', desc: '冷卻縮短並直接斬殺命中後的殘血敵人', max: 3 }] },
+            'ctrlc': { id: 'ctrlc', name: 'Ctrl+C 複製', short: '複製', tip: '【Ctrl+C】召喚 C 字旋刃繞著防禦塔旋轉並向外擴散斬擊！', color: '#6366f1', upgrades: [{ id: 'copy_count', name: '多重備份', desc: '同時召喚更多 C 字旋刃', max: 3 }, { id: 'copy_size', name: '巨量複製', desc: 'C 字體積與傷害大幅提升', max: 4 }, { id: 'copy_spin', name: '高速快取', desc: '旋轉時間延長且冷卻縮短', max: 3 }, { id: 'copy_shield', name: '鏡像護盾', desc: '施放展開絕對護盾（可與其他護盾疊加不覆蓋）', max: 3 }, { id: 'copy_pulse', name: '同步脈衝', desc: 'C字旋刃命中時釋放震波暈眩周圍敵人', max: 3 }] },
+            'ctrlv': { id: 'ctrlv', name: 'Ctrl+V 貼上', short: '貼上', tip: '【按住 Ctrl+V】產生 V 字收縮斬。', color: '#d946ef', upgrades: [{ id: 'paste_size', name: '巨量貼上', desc: '初始範圍大', max: 3 }, { id: 'paste_dmg', name: '覆寫資料', desc: '大幅提升V字斬傷害(每級+10)並附加拖滯減速', max: 5 }, { id: 'paste_stun', name: '格式錯誤', desc: '命中暈眩', max: 3 }, { id: 'paste_multi', name: '批次貼上', desc: '每次施放額外連發多重V字收縮斬', max: 3 }, { id: 'paste_cache', name: '剪貼快取', desc: '冷卻縮短且收縮至防禦塔時引發爆破', max: 3 }] },
             'bounce': { id: 'bounce', name: '雙擊反射彈', short: '反射', tip: '【左鍵連點兩次】發射會在畫面邊緣反彈的高能子彈。', color: '#06b6d4', upgrades: [{ id: 'bounce_dmg', name: '高能彈頭', desc: '傷害大幅提升', max: 5 }, { id: 'bounce_life', name: '彈性材質', desc: '存活延長', max: 3 }, { id: 'bounce_cd', name: '快速填裝', desc: '冷卻縮短', max: 4 }, { id: 'bounce_split', name: '分裂彈幕', desc: '雙擊時同時向扇形發射多顆反射彈', max: 3 }, { id: 'bounce_hyper', name: '超音速彈射', desc: '彈速提升且撞擊邊界時釋放電漿震波', max: 3 }] },
-            'space': { id: 'space', name: '空白鍵 休眠', short: '休眠', tip: '【空白鍵】發動，強制全畫面敵人暫停並損失一半生命！', color: '#8b5cf6', upgrades: [{ id: 'space_time', name: '深度睡眠', desc: '暈眩延長', max: 3 }, { id: 'space_heal', name: '系統維護', desc: '機率補血', max: 3 }, { id: 'space_cd', name: '高效排程', desc: '冷卻縮短', max: 4 }, { id: 'space_crush', name: '強制關機', desc: '休眠額外附加高額固定傷害清除弱敵', max: 3 }, { id: 'space_nova', name: '系統防護罩', desc: '發動休眠時震擊周圍敵人並展開護盾', max: 3 }] },
-            'at': { id: 'at', name: '@ 重新整理', short: '@重整', tip: '【@】(Shift+2) 將全場擊退！', color: '#22c55e', upgrades: [{ id: 'at_dmg', name: '暴力重整', desc: '傷害提升', max: 4 }, { id: 'at_heal', name: '記憶體釋放', desc: '補血機率', max: 3 }, { id: 'at_stun', name: '載入延遲', desc: '擊退暈眩', max: 3 }, { id: 'at_cd', name: '極速重載', desc: '重新整理冷卻時間大幅縮短', max: 3 }, { id: 'at_corrupt', name: '快取清理', desc: '被擊退的全場敵人附加持續重度損毀流血', max: 3 }] },
+            'space': { id: 'space', name: '空白鍵 休眠', short: '休眠', tip: '【空白鍵】發動，強制全畫面敵人暫停並損失一半生命！', color: '#8b5cf6', upgrades: [{ id: 'space_time', name: '深度睡眠', desc: '暈眩延長', max: 3 }, { id: 'space_heal', name: '系統維護', desc: '發動必定回血，並使其他武器剩餘冷卻縮短20%×Lv', max: 3 }, { id: 'space_cd', name: '高效排程', desc: '休眠冷卻時間大幅縮短 (每級-8秒)', max: 4 }, { id: 'space_crush', name: '強制關機', desc: '休眠額外附加高額固定傷害清除弱敵', max: 3 }, { id: 'space_nova', name: '系統防護罩', desc: '發動與護盾結束皆釋放震波，護盾可疊加延長', max: 3 }] },
+            'at': { id: 'at', name: '@ 重新整理', short: '@重整', tip: '【@】(Shift+2) 將全場擊退！', color: '#22c55e', upgrades: [{ id: 'at_dmg', name: '暴力重整', desc: '傷害提升', max: 4 }, { id: 'at_heal', name: '記憶體釋放', desc: '擊碎加密怪1層護盾，並使敵人受傷害提升20%×Lv', max: 3 }, { id: 'at_stun', name: '載入延遲', desc: '擊退暈眩', max: 3 }, { id: 'at_cd', name: '極速重載', desc: '重新整理冷卻時間大幅縮短', max: 3 }, { id: 'at_corrupt', name: '快取清理', desc: '被擊退的全場敵人附加持續重度損毀流血', max: 3 }] },
             'del': { id: 'del', name: 'Delete 刪除', short: '刪除', tip: '【Delete】無需瞄準，按下直接自動鎖定場上敵人強制單點刪除！', color: '#ef4444', upgrades: [{ id: 'del_dmg', name: '深度刪除', desc: '大幅提升單體傷害', max: 5 }, { id: 'del_aoe', name: '批次刪除', desc: '產生小範圍爆炸', max: 3 }, { id: 'del_cd', name: '快取清除', desc: '冷卻縮短', max: 4 }, { id: 'del_multi', name: '多選刪除', desc: '按下刪除時同時自動鎖定多個目標', max: 3 }, { id: 'del_shred', name: '永久粉碎', desc: '附帶最大生命比例傷害且擊殺返還冷卻', max: 3 }] },
             'enter': { id: 'enter', name: 'Enter 執行', short: '執行', tip: '【Enter】從主機發射毀滅性直擊光束到游標。', color: '#f59e0b', upgrades: [{ id: 'enter_dmg', name: '高壓執行', desc: '傷害大幅提升', max: 5 }, { id: 'enter_width', name: '寬頻光束', desc: '光束變寬', max: 3 }, { id: 'enter_stun', name: '系統停擺', desc: '命中暈眩', max: 3 }, { id: 'enter_cd', name: '快速指令', desc: '執行光束冷卻時間大幅縮短', max: 4 }, { id: 'enter_multi', name: '多執行緒', desc: '同時向左右兩側額外發射副執行光束', max: 2 }] },
             'select': { id: 'select', name: '戰術選單', short: '選單', tip: '【滑鼠右鍵】開啟選單，左鍵選擇發射三種不同效果的戰術榴彈。', color: '#94a3b8', upgrades: [{ id: 'sel_dmg', name: '穿甲彈頭', desc: '穿甲榴彈傷害大幅提升', max: 5 }, { id: 'sel_aoe', name: '高爆炸藥', desc: '破片榴彈範圍提升', max: 4 }, { id: 'sel_stun', name: '強效閃光', desc: '閃光榴彈暈眩延長', max: 3 }, { id: 'sel_cd', name: '戰術補給', desc: '右鍵戰術選單冷卻時間大幅縮短', max: 4 }, { id: 'sel_napalm', name: '複合彈藥', desc: '戰術榴彈附加子母爆破與高溫燃燒效果', max: 3 }] }
@@ -728,11 +728,11 @@
             'crit': { id: 'crit', name: '算力溢出', short: '爆擊', desc: '攻擊有 15% 機率造成兩倍傷害', max: 4, color: '#60a5fa' },
             'dodge': { id: 'dodge', name: '防毒軟體', short: '防毒', desc: '防禦塔有 10% 機率阻擋傷害', max: 4, color: '#34d399' },
             'slow': { id: 'slow', name: '限制頻寬', short: '限速', desc: '敵人基礎跑速降低 10%(團隊共享)', max: 4, color: '#a78bfa' },
-            'thorns': { id: 'thorns', name: '反制協議', short: '反傷', desc: '個人塔受擊時全場敵人受大量傷害', max: 3, color: '#f43f5e' },
-            'autoclick': { id: 'autoclick', name: '背景處理', short: '背景', desc: '定期自動電擊防區內一名敵人', max: 5, color: '#2dd4bf' },
-            'cloud': { id: 'cloud', name: '雲端同步', short: '雲端', desc: '每 60 秒個人塔自動恢復 1 點血量', max: 1, color: '#38bdf8' },
-            'aura': { id: 'aura', name: '散熱系統', short: '散熱', desc: '自身塔產生力場，進入的敵人大幅減速', max: 3, color: '#94a3b8' },
-            'maxHp': { id: 'maxHp', name: '硬碟擴充', short: '擴充', desc: '生命最大值增加 1 並恢復 1 點血量（不會補滿）', max: 999, color: '#f472b6' },
+            'thorns': { id: 'thorns', name: '反制協議', short: '反傷', desc: '受擊或防毒閃避時震暈全場並造成高額比例反傷', max: 3, color: '#f43f5e' },
+            'autoclick': { id: 'autoclick', name: '背景處理', short: '背景', desc: '定期自動電擊距塔最近敵人，Lv.3起附加連鎖彈射', max: 5, color: '#2dd4bf' },
+            'cloud': { id: 'cloud', name: '雲端同步', short: '雲端', desc: '每 35/27/20 秒自動回1血，滿血改為展開3秒護盾', max: 3, color: '#38bdf8' },
+            'aura': { id: 'aura', name: '散熱系統', short: '散熱', desc: '自身塔產生高溫力場，大幅減速並持續灼燒敵人', max: 3, color: '#94a3b8' },
+            'maxHp': { id: 'maxHp', name: '硬碟擴充', short: '擴充', desc: '最大生命+2並回2血（合作主機+3，上限5級）', max: 5, color: '#f472b6' },
             'choices': { id: 'choices', name: '多核並行', short: '多核', desc: '升級選擇額外多 1 個選項（最高 6 選 1）', max: 3, color: '#fbbf24' }
         };
 
@@ -1888,9 +1888,10 @@
         }
 
         class VWeapon {
-            constructor(x, y, size, dmg, stun, targetX = null, targetY = null, visualOnly = false) {
+            constructor(x, y, size, dmg, stun, targetX = null, targetY = null, visualOnly = false, slowDur = 0) {
                 this.x = x; this.y = y; this.size = size; this.dmg = dmg; this.stun = stun;
                 this.targetX = targetX; this.targetY = targetY; this.visualOnly = visualOnly;
+                this.slowDur = slowDur;
                 this.hitIds = new Set();
                 let tx = this.targetX !== null ? this.targetX : state.towerX;
                 let ty = this.targetY !== null ? this.targetY : state.towerY;
@@ -2044,19 +2045,111 @@
             return { x: canvas.width / 2, y: canvas.height / 2, ok: false };
         }
 
-        // 依單人分數(每500分)或多人合作回合(每5回合)決定特殊敵人檔案種類 (每階解鎖1種各佔10%，達3000分/30回合解鎖閃現敵人後固定60%特殊、40%一般)
+        // 計算邏輯炸彈(.BOMB)死亡自爆半徑：初始100(比散熱Lv1的120小一點)，每10000分/10回合+25，至50000分/50回合達200(同散熱Lv3的200)
+        function getBoomBlastRadius() {
+            let tier10 = 1;
+            if (state.mode === 'coop') {
+                tier10 = Math.floor((state.wave || 1) / 10);
+            } else {
+                tier10 = Math.floor((state.score || 0) / 10000);
+            }
+            const step = Math.max(0, Math.min(4, tier10 - 1));
+            return 100 + step * 25;
+        }
+
+        function emitBoomVisual(x, y, blastR) {
+            playSound('bomb');
+            createExplosion(x, y, '#ef4444', 28);
+            createExplosion(x, y, '#facc15', 18);
+            state.rings.push(new WaveRing(x, y, blastR, '#ef4444'));
+            state.rings.push(new WaveRing(x, y, Math.max(24, Math.round(blastR * 0.65)), '#facc15'));
+        }
+
+        function triggerBoomEnemyExplosion(enemy) {
+            if (!enemy || enemy.specialType !== 'boom') return;
+            const blastR = enemy.boomRadius || getBoomBlastRadius();
+            emitBoomVisual(enemy.x, enemy.y, blastR);
+            if (!state.isPlaying) return;
+
+            if (state.mode === 'single') {
+                if (Math.hypot(enemy.x - state.towerX, enemy.y - state.towerY) <= blastR) {
+                    if ((state.shield && state.shield.life > 0) || enemy._killedByShield) {
+                        playSound('levelup');
+                        createExplosion(state.towerX, state.towerY, '#818cf8', 24);
+                    } else {
+                        damageTowerSingle();
+                    }
+                }
+            } else if (state.mode === 'coop' && state.isHost && !isPvpMode()) {
+                if (isSharedArena()) {
+                    sendSharedFx('boom_enemy', { eid: enemy.id, x: Math.round(enemy.x), y: Math.round(enemy.y), r: blastR });
+                }
+                const mainX = getGameWidth() - 50;
+                if (enemy.x + blastR >= mainX) {
+                    state.mainHp = Math.max(0, state.mainHp - 1);
+                    state.lastMainHit = { ts: Date.now(), x: Math.round(mainX), y: Math.round(enemy.y || canvas.height / 2), from: 'server' };
+                    triggerMainHpHitEffect(mainX, enemy.y || canvas.height / 2, '🚨 邏輯炸彈於主機旁自爆！主機血量下降！');
+                    updateUI();
+                    if (state.mainHp <= 0) gameOver();
+                    return;
+                }
+                for (let uid of state.players) {
+                    let p = state.playersData ? state.playersData[uid] : null;
+                    let rp = state.remotePlayers ? state.remotePlayers[uid] : null;
+                    let tx = (uid === userId) ? state.towerX : (p && p.towerX !== undefined ? p.towerX : (rp ? rp.tx : undefined));
+                    let ty = (uid === userId) ? state.towerY : (p && p.towerY !== undefined ? p.towerY : (rp ? rp.ty : undefined));
+                    if (tx !== undefined && ty !== undefined && Math.hypot(enemy.x - tx, enemy.y - ty) <= blastR) {
+                        const hasShield = ((uid === userId) ? !!(state.shield && state.shield.life > 0) : !!(rp && rp.shield > 0)) || enemy._killedByShield;
+                        if (hasShield) {
+                            playSound('levelup');
+                            createExplosion(tx, ty, '#818cf8', 24);
+                        } else {
+                            let dodge = (p && p.passives && p.passives.dodge) ? p.passives.dodge * 0.1 : 0;
+                            if (Math.random() >= dodge) {
+                                state.mainHp = Math.max(0, state.mainHp - 1);
+                                state.lastMainHit = { ts: Date.now(), x: Math.round(tx), y: Math.round(ty), from: 'tower' };
+                                triggerMainHpHitEffect(tx, ty, '🚨 防禦塔遭邏輯炸彈波及！主機血量下降！');
+                                updateUI();
+                                if (p && p.passives && p.passives.thorns) {
+                                    triggerThornsCounter(p.passives.thorns, tx, ty, enemy);
+                                }
+                                if (state.mainHp <= 0) gameOver();
+                            } else {
+                                playSound('levelup');
+                                createExplosion(tx, ty, '#34d399', 25);
+                                if (p && p.passives && p.passives.thorns) {
+                                    triggerThornsCounter(p.passives.thorns, tx, ty, enemy);
+                                }
+                            }
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+
+        // 依單人分數或多人合作回合決定特殊敵人檔案種類 (原6種每500分/5回合解鎖各10%；邏輯炸彈.BOMB於10000分/10回合5%、20000分/20回合10%，最終特殊70%、正常30%)
         function rollSpecialEnemyType() {
             if (state.mode === 'tutorial' || isPvpMode()) return null;
             let tier = 0;
+            let boomSlots = 0;
             if (state.mode === 'single') {
-                tier = Math.min(6, Math.floor((state.score || 0) / 500));
+                const sc = state.score || 0;
+                tier = Math.min(6, Math.floor(sc / 500));
+                if (sc >= 20000) boomSlots = 2;
+                else if (sc >= 10000) boomSlots = 1;
             } else if (state.mode === 'coop') {
-                tier = Math.min(6, Math.floor((state.wave || 1) / 5));
+                const wv = state.wave || 1;
+                tier = Math.min(6, Math.floor(wv / 5));
+                if (wv >= 20) boomSlots = 2;
+                else if (wv >= 10) boomSlots = 1;
             }
-            if (tier <= 0) return null;
+            if (tier <= 0 && boomSlots <= 0) return null;
             const unlockedTypes = ['fast', 'aim', 'zig', 'zip', 'enc', 'blink'];
-            const slot = Math.floor(Math.random() * 10); // 0~9 每格精準 10%
-            return slot < tier ? unlockedTypes[slot] : null;
+            const slot = Math.floor(Math.random() * 20); // 0~19 每格精準 5%
+            if (slot < tier * 2) return unlockedTypes[Math.floor(slot / 2)];
+            if (slot < tier * 2 + boomSlots) return 'boom';
+            return null;
         }
 
         function spawnZipChildren(parent) {
@@ -2113,6 +2206,7 @@
                 this.id = id || Math.random().toString(36).substr(2, 9);
                 this.width = 35; this.height = 42; 
                 this.stunTime = 0; this.dotDmg = 0; this.dotTimer = 0; this.dotDuration = 0; this.lastShieldHit = 0;
+                this.vulnMult = 0; this.vulnTimer = 0; this.pasteSlowTimer = 0; this.auraLvl = 0; this.auraBurnTimer = 0;
                 this.isRushing = false;
                 this.pvpReqWeapon = pvpOpts ? (pvpOpts.reqWeapon || 'any') : null;
                 this.pvpWord = pvpOpts ? (pvpOpts.word || '') : '';
@@ -2141,6 +2235,8 @@
                 this.blinkFromX = 0;
                 this.blinkFromY = 0;
                 this.blinkEffectTimer = 0;
+                this.boomRadius = 0;
+                this._killedByShield = false;
                 this.spawnProtectUntil = (specialOpts && specialOpts.spawnProtectUntil) ? specialOpts.spawnProtectUntil : 0;
 
                 if (isPvpMode() || pvpOpts) {
@@ -2168,6 +2264,7 @@
                 if (!this.specialType && lvl > 2 && Math.random() < 0.05 + (lvl * 0.01)) { this.maxHp *= 3; if (state.mode !== 'tutorial') this.isElite = true; } 
                 if (state.mode === 'tutorial') this.maxHp = 1; // 闖關教學敵人血量一律為 1，方便測試
                 if (this.specialType === 'zip') this.maxHp = Math.max(2, Math.ceil(baseLvlHp * 1.25));
+                if (this.specialType === 'boom') this.maxHp = Math.max(1, Math.floor(baseLvlHp * 0.15));
                 if (specialOpts && specialOpts.maxHp !== undefined) this.maxHp = specialOpts.maxHp;
                 this.hp = this.maxHp;
                 this.color = this.maxHp > 3 ? '#ef4444' : '#64748b'; 
@@ -2260,6 +2357,9 @@
                 } else if (this.specialType === 'blink') {
                     this.color = '#a855f7';
                     this.width = 35; this.height = 42;
+                } else if (this.specialType === 'boom') {
+                    this.color = '#eab308';
+                    this.width = 31; this.height = 37;
                 }
             }
             initSpecialAttributes(specialOpts = null) {
@@ -2288,12 +2388,15 @@
                     const initMeta = (specialOpts && specialOpts.specialMeta !== undefined) ? specialOpts.specialMeta : 0;
                     this.blinkState = (initMeta % 2) === 1 ? 1 : 0;
                     this.blinkCount = Math.floor(initMeta / 2);
+                } else if (this.specialType === 'boom') {
+                    this.boomRadius = (specialOpts && specialOpts.specialMeta > 0) ? specialOpts.specialMeta : getBoomBlastRadius();
                 }
             }
             getSpecialSyncMeta() {
                 if (this.specialType === 'enc') return this.shieldLayers;
                 if (this.specialType === 'aim') return this.aimState;
                 if (this.specialType === 'blink') return (this.blinkCount || 0) * 2 + (this.blinkState === 1 ? 1 : 0);
+                if (this.specialType === 'boom') return this.boomRadius || getBoomBlastRadius();
                 return 0;
             }
             applySpecialSyncMeta(type, meta) {
@@ -2337,6 +2440,8 @@
                     }
                     this.blinkState = newCharging ? 1 : 0;
                     this.blinkCount = newCount;
+                } else if (this.specialType === 'boom') {
+                    this.boomRadius = (meta && meta > 0) ? meta : (this.boomRadius || getBoomBlastRadius());
                 }
             }
             pickCoopAimTarget(mainX) {
@@ -2413,6 +2518,13 @@
                 this.isRushing = isEndgameRush;
                 const mainX = state.mode === 'coop' ? (getGameWidth() - 50) : canvas.width;
 
+                if (this.vulnTimer > 0) {
+                    this.vulnTimer = Math.max(0, this.vulnTimer - dt / 1000);
+                    if (this.vulnTimer <= 0) this.vulnMult = 0;
+                }
+                if (this.pasteSlowTimer > 0) {
+                    this.pasteSlowTimer = Math.max(0, this.pasteSlowTimer - dt / 1000);
+                }
                 if (state.mode === 'single' || state.mode === 'tutorial' || state.isHost) {
                     if (this.dotDmg > 0 && this.hp > 0) {
                         this.dotTimer -= dt/1000;
@@ -2422,6 +2534,16 @@
                             this.dotTimer = 0.5; this.dotDuration -= 0.5;
                             if (this.dotDuration <= 0) this.dotDmg = 0;
                         }
+                    }
+                    if (this.inAura && this.auraLvl > 0 && this.hp > 0 && !isPvpMode()) {
+                        this.auraBurnTimer -= dt / 1000;
+                        if (this.auraBurnTimer <= 0) {
+                            this.auraBurnTimer = 0.5;
+                            this.takeDamage(1.5 * this.auraLvl);
+                            createExplosion(this.x, this.y, '#fb923c', 2);
+                        }
+                    } else {
+                        this.auraBurnTimer = 0;
                     }
 
                     // 合作模式防卡死：接近主機前過久自動解除暈眩，避免在主機前無限抖動卡關
@@ -2443,6 +2565,7 @@
                         let slowFact = state.mode === 'coop' ? state.coopTotalSlow : state.passives.slow;
                         let speedMult = 1 - (slowFact * 0.1);
                         if (this.inAura) speedMult *= 0.4;
+                        if (this.pasteSlowTimer > 0) speedMult *= 0.55;
                         
                         if (state.mode === 'coop') {
                             if (this.specialType === 'aim') {
@@ -2660,6 +2783,16 @@
                     if (this.stunTime > 0) this.stunTime -= dt/1000;
                 }
             }
+            stripEncShield(layers = 1) {
+                if (this.specialType === 'enc' && this.shieldLayers > 0 && layers > 0) {
+                    this.shieldLayers = Math.max(0, this.shieldLayers - layers);
+                    this.lastShieldBreakAt = performance.now();
+                    this.shieldHp = this.shieldLayers > 0 ? this.shieldLayerMaxHp : 0;
+                    createExplosion(this.x, this.y, '#38bdf8', 15);
+                    state.rings.push(new WaveRing(this.x, this.y, 46, '#38bdf8'));
+                    playSound('type');
+                }
+            }
             takeDamage(amt, weaponId = null, typedChar = null, attackerUid = userId, alreadyCrit = false) {
                 if (this.spawnProtectUntil > 0 && performance.now() < this.spawnProtectUntil && amt < 99999) {
                     return false;
@@ -2677,6 +2810,9 @@
                 if (state.mode === 'coop' && attackerUid && attackerUid !== userId) {
                     const pData = state.playersData ? state.playersData[attackerUid] : null;
                     critLvl = (pData && pData.passives && pData.passives.crit) ? pData.passives.crit : 0;
+                }
+                if (!alreadyCrit && this.vulnTimer > 0 && this.vulnMult > 0 && amt > 0 && amt < 99999) {
+                    amt = Math.round(amt * (1 + this.vulnMult) * 10) / 10;
                 }
                 if (!alreadyCrit && critLvl > 0 && amt > 0 && amt < 99999 && Math.random() < critLvl * 0.15) {
                     amt *= 2;
@@ -2711,6 +2847,7 @@
                 }
                 
                 if (amt > 0) {
+                    if (amt >= 99999) this._killedByShield = true;
                     this.hp -= amt;
                     if (this.hp <= 0) {
                         removeEnemyLocally(this);
@@ -2725,6 +2862,22 @@
                 const isMyOwnPvpUnit = isPvpMode() && this.ownerUid && this.ownerUid === userId;
                 ctx.save(); ctx.translate(this.x, this.y);
                 if (isMyOwnPvpUnit) ctx.globalAlpha = 0.62;
+
+                // .BOMB 邏輯炸彈自爆警戒範圍圈
+                if (!isPvpMode() && this.specialType === 'boom') {
+                    const br = this.boomRadius || getBoomBlastRadius();
+                    ctx.save();
+                    ctx.globalAlpha = 0.16 + Math.sin(Date.now() / 160) * 0.05;
+                    ctx.fillStyle = 'rgba(239, 68, 68, 0.08)';
+                    ctx.strokeStyle = '#f59e0b';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([6, 6]);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, br, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.restore();
+                }
 
                 // BLINK 短距離閃現殘影與蓄力光環特效
                 if (!isPvpMode() && this.specialType === 'blink') {
@@ -2800,7 +2953,9 @@
                 else if (this.specialType === 'zip' || this.specialType === 'zip_child') { ctx.shadowColor = '#22c55e'; ctx.shadowBlur = 11; }
                 else if (this.specialType === 'enc') { ctx.shadowColor = '#3b82f6'; ctx.shadowBlur = 13; }
                 else if (this.specialType === 'blink') { ctx.shadowColor = '#d946ef'; ctx.shadowBlur = this.blinkState === 1 ? 20 : 13; }
+                else if (this.specialType === 'boom') { ctx.shadowColor = '#f59e0b'; ctx.shadowBlur = 15 + Math.sin(Date.now() / 90) * 5; }
                 else if (this.isRushing) { ctx.shadowColor = '#f97316'; ctx.shadowBlur = 14; }
+                else if (this.vulnTimer > 0) { ctx.shadowColor = '#4ade80'; ctx.shadowBlur = 10; }
                 else if (this.dotDmg > 0) { ctx.shadowColor = '#f43f5e'; ctx.shadowBlur = 5; }
 
                 const pvpColor = (isPvpMode() && this.pvpReqWeapon && WEAPONS[this.pvpReqWeapon]) ? WEAPONS[this.pvpReqWeapon].color : null;
@@ -2825,6 +2980,9 @@
                 } else if (this.specialType === 'blink') {
                     bodyFill = (this.blinkState === 1 && Math.floor(Date.now() / 55) % 2 === 0) ? '#d946ef' : '#7e22ce';
                     bodyStroke = '#f5d0fe';
+                } else if (this.specialType === 'boom') {
+                    bodyFill = (Math.floor(Date.now() / 180) % 2 === 0) ? '#ca8a04' : '#dc2626';
+                    bodyStroke = '#fef08a';
                 } else if (this.isRushing) {
                     bodyFill = '#ea580c'; bodyStroke = '#fde047';
                 }
@@ -2926,6 +3084,10 @@
                     ctx.font = '900 8.5px sans-serif';
                     ctx.fillStyle = '#fae8ff';
                     ctx.fillText('BLINK', 0, 0);
+                } else if (this.specialType === 'boom') {
+                    ctx.font = '900 8px sans-serif';
+                    ctx.fillStyle = '#fef08a';
+                    ctx.fillText('.BOMB', 0, 1);
                 } else {
                     ctx.font = '8px sans-serif';
                     ctx.fillText(this.isRushing ? 'FAST' : 'FILE', 0, 0);
@@ -3408,12 +3570,17 @@
                             let zStart = Math.floor(Math.max(0, e.x) / canvas.width) * canvas.width;
                             e.x = Math.max(zStart + 15, e.x - action.data.push);
                         }
+                        if (action.data.stripShield > 0) e.stripEncShield(action.data.stripShield);
+                        if (action.data.vulnMult > 0) {
+                            e.vulnMult = Math.max(e.vulnMult || 0, action.data.vulnMult);
+                            e.vulnTimer = Math.max(e.vulnTimer || 0, action.data.vulnDur || 5);
+                        }
                         e.takeDamage(action.data.dmg, 'at', null, fromUid);
-                        if (action.data.dotDmg > 0) {
+                        if (e.hp > 0 && action.data.dotDmg > 0) {
                             e.dotDmg = Math.max(e.dotDmg, action.data.dotDmg);
                             e.dotDuration = Math.max(e.dotDuration, action.data.dotDur || 3);
                         }
-                        if (action.data.stun > 0 && e.x < mainSafeX) e.stunTime = Math.max(e.stunTime, action.data.stun);
+                        if (e.hp > 0 && action.data.stun > 0 && e.x < mainSafeX) e.stunTime = Math.max(e.stunTime, action.data.stun);
                     }
                 });
             } else if (action.type === 'bomb' || action.type === 'scroll') {
@@ -3422,16 +3589,23 @@
                 state.enemies.slice().forEach(en => {
                     if (isPvpMode() && fromUid && en.ownerUid === fromUid) return;
                     if (Math.hypot(en.x - action.data.x, en.y - action.data.y) < action.data.r) {
-                        const hitOk = en.takeDamage(action.data.dmg, wTag, action.data.ch || null, fromUid);
-                        if (hitOk && action.data.dotDmg > 0) {
+                        const effDmg = (action.type === 'scroll' && action.data.auraBonus > 1 && en.inAura)
+                            ? Math.round(action.data.dmg * action.data.auraBonus)
+                            : action.data.dmg;
+                        const hitOk = en.takeDamage(effDmg, wTag, action.data.ch || null, fromUid);
+                        if (hitOk && en.hp > 0 && action.data.dotDmg > 0) {
                             en.dotDmg = Math.max(en.dotDmg, action.data.dotDmg);
                             en.dotDuration = Math.max(en.dotDuration, action.data.dotDur || 3);
                         }
-                        if (hitOk && action.data.push > 0 && en.x < mainSafeX) {
+                        if (hitOk && en.hp > 0 && action.data.push > 0 && en.x < mainSafeX) {
                             let zStart = isPvpMode() ? 0 : (Math.floor(Math.max(0, en.x) / canvas.width) * canvas.width);
-                            let angle = Math.atan2(en.y - action.data.y, en.x - action.data.x);
-                            en.x = Math.max(zStart + 15, Math.min(mainSafeX, en.x + Math.cos(angle) * action.data.push));
-                            en.y = Math.max(60, Math.min(canvas.height - 60, en.y + Math.sin(angle) * action.data.push));
+                            if ((action.data.pushLeft || wTag === 'machinegun') && !isPvpMode()) {
+                                en.x = Math.max(zStart + 15, en.x - action.data.push);
+                            } else {
+                                let angle = Math.atan2(en.y - action.data.y, en.x - action.data.x);
+                                en.x = Math.max(zStart + 15, Math.min(mainSafeX, en.x + Math.cos(angle) * action.data.push));
+                                en.y = Math.max(60, Math.min(canvas.height - 60, en.y + Math.sin(angle) * action.data.push));
+                            }
                         }
                     }
                 });
@@ -3537,6 +3711,10 @@
                 const w = ev.w || 250, h = ev.h || 250;
                 state.beams.push(new Beam(ev.x - w/2, ev.y - h/2, ev.x + w/2, ev.y + h/2, 12, '#f43f5e'));
                 state.beams.push(new Beam(ev.x - w/2, ev.y + h/2, ev.x + w/2, ev.y - h/2, 12, '#f43f5e'));
+                if (ev.cross) {
+                    state.beams.push(new Beam(ev.x - w/2, ev.y, ev.x + w/2, ev.y, 10, '#fb7185'));
+                    state.beams.push(new Beam(ev.x, ev.y - h/2, ev.x, ev.y + h/2, 10, '#fb7185'));
+                }
                 playSound('laser');
             } else if (ev.fxType === 'ctrlc') {
                 const cnt = ev.count || 1;
@@ -3567,6 +3745,9 @@
                 createExplosion(ev.x, ev.y, '#a855f7', 30);
                 state.rings.push(new WaveRing(ev.x, ev.y, ev.r || 200, '#a855f7'));
                 playSound('destroy');
+            } else if (ev.fxType === 'boom_enemy') {
+                if (ev.eid && state.recentlyKilled && state.recentlyKilled[ev.eid]) return;
+                emitBoomVisual(ev.x, ev.y, ev.r || 100);
             }
         }
 
@@ -4024,7 +4205,10 @@
                 state.enemies.splice(index, 1);
                 if (enemy.specialType === 'zip') {
                     spawnZipChildren(enemy);
+                } else if (enemy.specialType === 'boom') {
+                    triggerBoomEnemyExplosion(enemy);
                 }
+                if (!state.isPlaying) return;
                 
                 if (state.mode === 'tutorial') {
                     state.tutorialKills++;
@@ -4041,41 +4225,104 @@
                     }
                 } else if (state.mode === 'single') {
                     let expGain = 10;
-                    if (enemy.isElite || enemy.specialType === 'enc' || enemy.specialType === 'blink') {
+                    if (enemy.isElite || enemy.specialType === 'enc' || enemy.specialType === 'blink' || enemy.specialType === 'boom') {
                         expGain = 30;
                     } else if (enemy.specialType === 'fast' || enemy.specialType === 'aim' || enemy.specialType === 'zig' || enemy.specialType === 'zip') {
                         expGain = 20;
                     }
-                    state.exp += expGain;
-                    let gainedLevels = 0;
-                    while (state.exp >= state.expNeeded) {
-                        state.exp -= state.expNeeded;
-                        state.level++;
-                        let expMult = 1.5;
-                        if (state.level >= 25) expMult = 1.10;
-                        else if (state.level >= 20) expMult = 1.15;
-                        else if (state.level >= 15) expMult = 1.20;
-                        else if (state.level >= 10) expMult = 1.25;
-                        state.expNeeded = Math.floor(state.expNeeded * expMult);
-                        gainedLevels++;
-                    }
-                    if (gainedLevels > 0) {
-                        if (state.inUpgradeSession) {
-                            state.upgradesPending += gainedLevels;
-                            if (state.upgradesPending > 1) {
-                                document.getElementById('upgradeTitle').innerText = `系統升級！選擇一項強化 (剩餘 ${state.upgradesPending} 次)`;
-                            }
-                        } else {
-                            triggerLevelUp();
-                            if (gainedLevels > 1) {
-                                state.upgradesPending += (gainedLevels - 1);
-                                document.getElementById('upgradeTitle').innerText = `系統升級！選擇一項強化 (剩餘 ${state.upgradesPending} 次)`;
-                            }
-                        }
-                    }
+                    grantSingleExp(expGain);
                 }
                 updateUI();
             }
+        }
+
+        function grantSingleExp(expGain) {
+            if (state.mode !== 'single' || expGain <= 0) return;
+            state.exp += expGain;
+            let gainedLevels = 0;
+            while (state.exp >= state.expNeeded) {
+                state.exp -= state.expNeeded;
+                state.level++;
+                let expMult = 1.5;
+                if (state.level >= 25) expMult = 1.10;
+                else if (state.level >= 20) expMult = 1.15;
+                else if (state.level >= 15) expMult = 1.20;
+                else if (state.level >= 10) expMult = 1.25;
+                state.expNeeded = Math.floor(state.expNeeded * expMult);
+                gainedLevels++;
+            }
+            if (gainedLevels > 0) {
+                if (state.inUpgradeSession) {
+                    state.upgradesPending += gainedLevels;
+                    if (state.upgradesPending > 1) {
+                        document.getElementById('upgradeTitle').innerText = `系統升級！選擇一項強化 (剩餘 ${state.upgradesPending} 次)`;
+                    }
+                } else {
+                    triggerLevelUp();
+                    if (gainedLevels > 1) {
+                        state.upgradesPending += (gainedLevels - 1);
+                        document.getElementById('upgradeTitle').innerText = `系統升級！選擇一項強化 (剩餘 ${state.upgradesPending} 次)`;
+                    }
+                }
+            }
+            updateUI();
+        }
+
+        function grantTowerShield(radius, durationMs, wId = 'force', endBlast = null) {
+            const prev = (state.shield && state.shield.life > 0) ? state.shield : null;
+            const newLife = Math.max(prev ? prev.life : 0, durationMs);
+            const newMaxLife = Math.max(prev ? prev.maxLife : 0, durationMs, newLife);
+            const newRadius = Math.max(prev ? prev.radius : 0, radius);
+            let mergedBlast = endBlast || (prev ? prev.endBlast : null);
+            if (endBlast && prev && prev.endBlast) {
+                mergedBlast = {
+                    r: Math.max(endBlast.r, prev.endBlast.r),
+                    dmg: Math.max(endBlast.dmg, prev.endBlast.dmg),
+                    wId: endBlast.wId || prev.endBlast.wId
+                };
+            }
+            state.shield = {
+                radius: newRadius,
+                life: newLife,
+                maxLife: newMaxLife,
+                wId: wId || (prev ? prev.wId : 'force'),
+                endBlast: mergedBlast,
+                update(dt) { this.life -= dt; }
+            };
+        }
+
+        function reduceAllWeaponCooldowns(ratio, excludeProp = null) {
+            const now = performance.now();
+            const entries = [
+                ['space', 'lastSpaceTime', getCD(60000 - getWeaponUpgLevel('space','space_cd')*8000)],
+                ['at', 'lastAtTime', getCD(15000 - getWeaponUpgLevel('at','at_cd')*3000)],
+                ['del', 'lastDelTime', getCD(8000 - getWeaponUpgLevel('del','del_cd')*1000)],
+                ['enter', 'lastEnterTime', getCD(18000 - getWeaponUpgLevel('enter','enter_cd')*3000)],
+                ['ctrlx', 'lastCtrlXTime', getCD(10000 - getWeaponUpgLevel('ctrlx','cut_exec')*2000)],
+                ['ctrlc', 'lastCtrlCTime', getCD(9000 - getWeaponUpgLevel('ctrlc','copy_spin')*1500)],
+                ['ctrlv', 'lastCtrlVTime', getCD(8000 - getWeaponUpgLevel('ctrlv','paste_cache')*1500)],
+                ['scroll', 'lastScrollTime', getCD(1000 - getWeaponUpgLevel('scroll','scroll_cd')*200)],
+                ['bounce', 'lastBounceTime', getCD(3000 - getWeaponUpgLevel('bounce','bounce_cd')*500)],
+                ['select', 'lastSelectTime', getCD(10000 - getWeaponUpgLevel('select','sel_cd')*1800)]
+            ];
+            entries.forEach(([wId, prop, cdTime]) => {
+                if (prop === excludeProp || !state.unlockedWeapons.includes(wId) || !state[prop]) return;
+                const rem = cdTime - (now - state[prop]);
+                if (rem > 0) state[prop] -= rem * Math.min(0.95, ratio);
+            });
+            updateCooldowns(now);
+        }
+
+        function triggerThornsCounter(thornsLvl, cx, cy, ignoreEnemy = null) {
+            if (!thornsLvl || thornsLvl <= 0) return;
+            const stunDur = 0.8 + thornsLvl * 0.3;
+            createExplosion(cx, cy, '#f43f5e', 30);
+            state.rings.push(new WaveRing(cx, cy, 220, '#f43f5e'));
+            state.enemies.slice().forEach(e => {
+                if (e === ignoreEnemy || e.hp <= 0) return;
+                e.stunTime = Math.max(e.stunTime, stunDur);
+                e.takeDamage(thornsLvl * 40 + Math.ceil(e.maxHp * 0.25));
+            });
         }
 
         function reaimEnemyToTower(en) {
@@ -4087,10 +4334,14 @@
         }
 
         function damageTowerSingle() {
+            if (!state.isPlaying || state.hp <= 0) return;
             let dodgeChance = state.passives.dodge * 0.1;
             if (Math.random() < dodgeChance) {
                 playSound('levelup'); 
                 createExplosion(state.towerX, state.towerY, '#34d399', 30);
+                if (state.passives.thorns > 0) {
+                    triggerThornsCounter(state.passives.thorns, state.towerX, state.towerY);
+                }
                 return; 
             }
             
@@ -4104,8 +4355,7 @@
             setTimeout(() => document.body.classList.remove('shake'), 300);
             
             if (state.passives.thorns > 0) {
-                state.enemies.slice().forEach(e => e.takeDamage(state.passives.thorns * 20));
-                createExplosion(state.towerX, state.towerY, '#f43f5e', 30);
+                triggerThornsCounter(state.passives.thorns, state.towerX, state.towerY);
             }
             
             updateUI();
@@ -4174,7 +4424,7 @@
                 return;
             }
 
-            if (state.unlockedWeapons.includes('space')) checkCD('space', state.lastSpaceTime, getCD(60000 - getWeaponUpgLevel('space','space_cd')*5000));
+            if (state.unlockedWeapons.includes('space')) checkCD('space', state.lastSpaceTime, getCD(60000 - getWeaponUpgLevel('space','space_cd')*8000));
             if (state.unlockedWeapons.includes('at')) checkCD('at', state.lastAtTime, getCD(15000 - getWeaponUpgLevel('at','at_cd')*3000));
             if (state.unlockedWeapons.includes('del')) checkCD('del', state.lastDelTime, getCD(8000 - getWeaponUpgLevel('del','del_cd')*1000));
             if (state.unlockedWeapons.includes('enter')) checkCD('enter', state.lastEnterTime, getCD(18000 - getWeaponUpgLevel('enter','enter_cd')*3000));
@@ -4278,27 +4528,72 @@
                 let autoCD = 4000 - state.passives.autoclick * 500;
                 if (state.passives.autoclick > 0 && timestamp - state.lastAutoclickTime > autoCD && !state.isDead) {
                     state.lastAutoclickTime = timestamp;
-                    let inScreen = state.enemies.filter(e => e.hp > 0 && !(isPvpMode() && e.ownerUid === userId) && e.x > getCameraX() && e.x < getCameraX() + canvas.width);
+                    let inScreen = state.enemies
+                        .filter(e => e.hp > 0 && !(isPvpMode() && e.ownerUid === userId) && e.x > getCameraX() && e.x < getCameraX() + canvas.width)
+                        .sort((a, b) => Math.hypot(a.x - state.towerX, a.y - state.towerY) - Math.hypot(b.x - state.towerX, b.y - state.towerY));
                     if (inScreen.length > 0) {
-                        let target = inScreen[Math.floor(Math.random() * inScreen.length)];
-                        let dmg = 5 + state.passives.autoclick * 5;
-                        state.beams.push(new Beam(state.towerX, state.towerY, target.x, target.y, 3, '#2dd4bf', 180));
-                        createExplosion(target.x, target.y, '#2dd4bf', 6);
+                        let dmg = 8 + state.passives.autoclick * 6;
+                        const maxHits = state.passives.autoclick >= 5 ? 3 : (state.passives.autoclick >= 3 ? 2 : 1);
+                        const chainTargets = [inScreen[0]];
+                        const used = new Set([inScreen[0].id]);
+                        while (chainTargets.length < maxHits) {
+                            const lastT = chainTargets[chainTargets.length - 1];
+                            let nextBest = null, nextDist = 280;
+                            for (const cand of inScreen) {
+                                if (used.has(cand.id)) continue;
+                                const d = Math.hypot(cand.x - lastT.x, cand.y - lastT.y);
+                                if (d < nextDist) { nextDist = d; nextBest = cand; }
+                            }
+                            if (!nextBest) break;
+                            chainTargets.push(nextBest);
+                            used.add(nextBest.id);
+                        }
                         playSound('type');
-                        target.takeDamage(dmg);
+                        chainTargets.forEach((tEn, idx) => {
+                            const fromX = idx === 0 ? state.towerX : chainTargets[idx - 1].x;
+                            const fromY = idx === 0 ? state.towerY : chainTargets[idx - 1].y;
+                            const hitDmg = idx === 0 ? dmg : Math.max(4, Math.round(dmg * 0.75));
+                            state.beams.push(new Beam(fromX, fromY, tEn.x, tEn.y, idx === 0 ? 3.5 : 2.5, '#2dd4bf', 200));
+                            createExplosion(tEn.x, tEn.y, '#2dd4bf', 6);
+                            tEn.takeDamage(hitDmg);
+                        });
                     }
                 }
                 
-                if (state.passives.cloud > 0 && timestamp - state.lastCloudTime > 60000 && !state.isDead) {
+                const cloudInterval = [60000, 35000, 27000, 20000][Math.min(3, state.passives.cloud)] || 35000;
+                if (state.passives.cloud > 0 && timestamp - state.lastCloudTime > cloudInterval && !state.isDead) {
                     state.lastCloudTime = timestamp;
                     if (state.mode === 'coop' && !isPvpMode()) {
-                        if (state.mainHp < (state.mainMaxHp || 20)) sendCoopAction('heal_tower', {uid: userId, amt: 1});
+                        if (state.mainHp < (state.mainMaxHp || 20)) {
+                            sendCoopAction('heal_tower', {uid: userId, amt: 1});
+                            createExplosion(state.towerX, state.towerY, '#38bdf8', 14);
+                        } else {
+                            grantTowerShield(62, 3000, 'force');
+                            createExplosion(state.towerX, state.towerY, '#38bdf8', 14);
+                        }
                     } else if (state.hp < state.maxHp) {
                         state.hp++; updateUI();
+                        createExplosion(state.towerX, state.towerY, '#38bdf8', 14);
+                    } else {
+                        grantTowerShield(62, 3000, 'force');
+                        createExplosion(state.towerX, state.towerY, '#38bdf8', 14);
                     }
                 }
 
-                if (state.shield) { state.shield.update(dt); if (state.shield.life <= 0) state.shield = null; }
+                if (state.shield) {
+                    state.shield.update(dt);
+                    if (state.shield.life <= 0) {
+                        const eb = state.shield.endBlast;
+                        state.shield = null;
+                        if (eb && !state.isDead) {
+                            playSound('wave');
+                            createExplosion(state.towerX, state.towerY, '#a78bfa', 24);
+                            state.rings.push(new WaveRing(state.towerX, state.towerY, eb.r, '#a78bfa'));
+                            if (state.mode === 'coop') sendCoopAction('bomb', { x: state.towerX, y: state.towerY, r: eb.r, dmg: eb.dmg, wId: eb.wId || 'space' });
+                            else state.enemies.slice().forEach(en => { if (Math.hypot(en.x - state.towerX, en.y - state.towerY) < eb.r) en.takeDamage(eb.dmg, eb.wId || 'space'); });
+                        }
+                    }
+                }
                 
                 if (!state.isDead && state.unlockedWeapons.includes('typing')) {
                     if (state.mode === 'tutorial') {
@@ -4450,14 +4745,14 @@
                                 const hitOk = en.takeDamage(b.dmg, 'machinegun');
                                 if (hitOk && b.knockback > 0 && en.hp > 0) {
                                     if (state.mode === 'coop') {
-                                        if (!isPvpMode() && b.explosiveLvl === 0) {
+                                        if (!isPvpMode()) {
                                             if (state.isHost) {
                                                 const mainSafeX = getGameWidth() - 130;
                                                 if (en.x < mainSafeX) {
                                                     let zStart = Math.floor(Math.max(0, en.x) / canvas.width) * canvas.width;
                                                     en.x = Math.max(zStart + 15, en.x - b.knockback);
                                                 }
-                                            } else {
+                                            } else if (b.explosiveLvl === 0) {
                                                 sendCoopAction('damage', { id: en.id, dmg: 0, push: b.knockback, wId: 'machinegun', alreadyCrit: true });
                                             }
                                         }
@@ -4473,8 +4768,18 @@
                                     const edmg = 1.5 + b.explosiveLvl * 1.5;
                                     createExplosion(b.x, b.y, '#fb923c', 6);
                                     state.rings.push(new WaveRing(b.x, b.y, er, '#fb923c'));
-                                    if (state.mode === 'coop') sendCoopAction('bomb', {x: b.x, y: b.y, r: er, dmg: edmg, push: b.knockback, wId: 'machinegun'});
-                                    else state.enemies.slice().forEach(oe => { if (oe !== en && Math.hypot(oe.x - b.x, oe.y - b.y) < er) oe.takeDamage(edmg, 'machinegun'); });
+                                    if (state.mode === 'coop') sendCoopAction('bomb', {x: b.x, y: b.y, r: er, dmg: edmg, push: b.knockback, pushLeft: true, wId: 'machinegun'});
+                                    else state.enemies.slice().forEach(oe => {
+                                        if (oe !== en && Math.hypot(oe.x - b.x, oe.y - b.y) < er) {
+                                            oe.takeDamage(edmg, 'machinegun');
+                                            if (b.knockback > 0 && oe.hp > 0) {
+                                                const pAng = Math.atan2(oe.y - state.towerY, oe.x - state.towerX);
+                                                oe.x += Math.cos(pAng) * (b.knockback * 0.6);
+                                                oe.y += Math.sin(pAng) * (b.knockback * 0.6);
+                                                reaimEnemyToTower(oe);
+                                            }
+                                        }
+                                    });
                                 }
                             } else {
                                 createExplosion(b.x, b.y, b.color, 2);
@@ -4490,8 +4795,8 @@
                 for (let i = state.enemies.length - 1; i >= 0; i--) {
                     let enemy = state.enemies[i];
                     if (!enemy) continue;
-                    let inAnyAura = (!state.isDead && auraR > 0 && Math.hypot(enemy.x - auraX, enemy.y - auraY) < auraR);
-                    if (!inAnyAura && state.mode === 'coop') {
+                    let maxAuraLvl = (!state.isDead && auraR > 0 && Math.hypot(enemy.x - auraX, enemy.y - auraY) < auraR) ? state.passives.aura : 0;
+                    if (state.mode === 'coop') {
                         state.players.forEach(uid => {
                             if (uid === userId) return;
                             const pHp = (state.playersHp && state.playersHp[uid] !== undefined) ? state.playersHp[uid] : 3;
@@ -4503,17 +4808,20 @@
                             const tx = (rp && rp.tx !== undefined) ? rp.tx : (pd ? pd.towerX : undefined);
                             const ty = (rp && rp.ty !== undefined) ? rp.ty : (pd ? pd.towerY : undefined);
                             if (rAura > 0 && tx !== undefined && ty !== undefined && Math.hypot(enemy.x - tx, enemy.y - ty) < rAura) {
-                                inAnyAura = true;
+                                const effLvl = pAuraLvl > 0 ? pAuraLvl : Math.max(1, Math.round((rAura - 80) / 40));
+                                if (effLvl > maxAuraLvl) maxAuraLvl = effLvl;
                             }
                         });
                     }
-                    enemy.inAura = inAnyAura;
+                    enemy.inAura = maxAuraLvl > 0;
+                    enemy.auraLvl = maxAuraLvl;
                     enemy.update(dt);
                     if (enemy.hp <= 0 || state.enemies.indexOf(enemy) === -1) continue;
                     
                     if (state.mode === 'single' || state.mode === 'tutorial') {
                         let distToTower = Math.hypot(enemy.x - state.towerX, enemy.y - state.towerY);
                         if (distToTower < towerR + enemy.width/2) {
+                            if (enemy.specialType === 'boom') emitBoomVisual(enemy.x, enemy.y, enemy.boomRadius || getBoomBlastRadius());
                             state.enemies.splice(i, 1); damageTowerSingle(); continue;
                         }
                     } else if (state.mode === 'coop' && state.isHost) {
@@ -4555,6 +4863,7 @@
                             // 撞擊最終主機 (敵人前端觸碰主機邊緣即刻結算，杜絕卡在主機前抖動)
                             let mainX = getGameWidth() - 50;
                             if (Number.isNaN(enemy.x) || enemy.x + enemy.width / 2 >= mainX) {
+                                if (enemy.specialType === 'boom') emitBoomVisual(enemy.x, enemy.y, enemy.boomRadius || getBoomBlastRadius());
                                 state.enemies.splice(i, 1);
                                 state.mainHp = Math.max(0, state.mainHp - 1);
                                 state.lastMainHit = { ts: Date.now(), x: Math.round(mainX), y: Math.round(enemy.y || canvas.height / 2), from: 'server' };
@@ -4573,6 +4882,7 @@
                                 let ty = (uid === userId) ? state.towerY : (p && p.towerY !== undefined ? p.towerY : (rp ? rp.ty : undefined));
                                 if (tx !== undefined && ty !== undefined) {
                                     if (Math.hypot(enemy.x - tx, enemy.y - ty) < towerR + enemy.width/2) {
+                                        if (enemy.specialType === 'boom') emitBoomVisual(enemy.x, enemy.y, enemy.boomRadius || getBoomBlastRadius());
                                         hitTower = true;
                                         let dodge = (p && p.passives && p.passives.dodge) ? p.passives.dodge * 0.1 : 0;
                                         if (Math.random() >= dodge) {
@@ -4581,13 +4891,15 @@
                                             triggerMainHpHitEffect(tx, ty, '🚨 防禦塔遭受攻擊！主機血量下降！');
                                             updateUI();
                                             if (p && p.passives && p.passives.thorns) {
-                                                let dmg = p.passives.thorns * 20;
-                                                state.enemies.slice().forEach(e => { if (e !== enemy) e.takeDamage(dmg); });
+                                                triggerThornsCounter(p.passives.thorns, tx, ty, enemy);
                                             }
                                             if (state.mainHp <= 0) gameOver();
                                         } else {
                                             playSound('levelup');
                                             createExplosion(tx, ty, '#34d399', 25);
+                                            if (p && p.passives && p.passives.thorns) {
+                                                triggerThornsCounter(p.passives.thorns, tx, ty, enemy);
+                                            }
                                         }
                                         break;
                                     }
@@ -4689,9 +5001,13 @@
                             let dist2 = distPointToSegment(enemy.x, enemy.y, vw.x, vw.y, vw.x + vw.size/2, vw.y - vw.size);
                             let hitThickness = 20; 
                             if (dist1 < hitThickness + enemy.width/2 || dist2 < hitThickness + enemy.width/2) {
-                                if (enemy.takeDamage(vw.dmg, 'ctrlv') && vw.stun > 0) {
-                                    enemy.stunTime = Math.max(enemy.stunTime, vw.stun);
-                                    if (state.mode === 'coop' && !state.isHost) sendCoopAction('aoe_stun', {x: enemy.x, y: enemy.y, r: 28, stun: vw.stun, wId: 'ctrlv'});
+                                const vHitOk = enemy.takeDamage(vw.dmg, 'ctrlv');
+                                if (vHitOk && enemy.hp > 0) {
+                                    if (vw.slowDur > 0) enemy.pasteSlowTimer = Math.max(enemy.pasteSlowTimer || 0, vw.slowDur);
+                                    if (vw.stun > 0) {
+                                        enemy.stunTime = Math.max(enemy.stunTime, vw.stun);
+                                        if (state.mode === 'coop' && !state.isHost) sendCoopAction('aoe_stun', {x: enemy.x, y: enemy.y, r: 28, stun: vw.stun, wId: 'ctrlv'});
+                                    }
                                 }
                                 vw.hitIds.add(enemy.id);
                             }
@@ -5054,10 +5370,10 @@
                         }
                         if (opt.id === 'maxHp') {
                             if (state.mode === 'coop' && !isPvpMode()) {
-                                sendCoopAction('expand_main_hp', { uid: userId, amt: 1 });
+                                sendCoopAction('expand_main_hp', { uid: userId, amt: 3 });
                             } else {
-                                state.maxHp += 1;
-                                state.hp = Math.min(state.maxHp, state.hp + 1);
+                                state.maxHp += 2;
+                                state.hp = Math.min(state.maxHp, state.hp + 2);
                             }
                         }
                     }
@@ -6030,7 +6346,7 @@
             // 空白鍵 (休眠)
             if ((e.code === 'Space' || e.key === ' ') && state.unlockedWeapons.includes('space')) {
                 e.preventDefault();
-                let cd = getCD(60000 - getWeaponUpgLevel('space','space_cd')*5000);
+                let cd = getCD(60000 - getWeaponUpgLevel('space','space_cd')*8000);
                 if (performance.now() - state.lastSpaceTime > cd || state.lastSpaceTime === 0) {
                     state.lastSpaceTime = performance.now(); playSound('wave');
                     document.body.style.backgroundColor = '#3b0764'; setTimeout(() => document.body.style.backgroundColor = '#0f172a', 150);
@@ -6043,17 +6359,19 @@
                     let novaLvl = getWeaponUpgLevel('space', 'space_nova');
                     if (novaLvl > 0) {
                         const shDur = 2000 + novaLvl * 1000;
-                        state.shield = { radius: 65 + novaLvl * 10, life: shDur, maxLife: shDur, wId: 'space', update(dt) { this.life -= dt; } };
                         const nr = 200 + novaLvl * 60;
                         const ndmg = 15 * novaLvl;
+                        grantTowerShield(65 + novaLvl * 10, shDur, 'space', { r: nr, dmg: ndmg, wId: 'space' });
                         state.rings.push(new WaveRing(state.towerX, state.towerY, nr, '#a78bfa'));
                         if (state.mode === 'coop') sendCoopAction('bomb', {x: state.towerX, y: state.towerY, r: nr, dmg: ndmg, wId: 'space'});
                         else state.enemies.slice().forEach(en => { if (Math.hypot(en.x - state.towerX, en.y - state.towerY) < nr) en.takeDamage(ndmg, 'space'); });
                     }
                     const spaceHealLvl = getWeaponUpgLevel('space','space_heal');
-                    if (spaceHealLvl > 0 && Math.random() < (0.25 + spaceHealLvl * 0.25)) {
-                        if (state.mode === 'coop') sendCoopAction('heal_tower', {uid: userId, amt:1});
-                        else { state.hp = Math.min(state.maxHp, state.hp + 1); updateUI(); }
+                    if (spaceHealLvl > 0) {
+                        const healAmt = spaceHealLvl >= 3 ? 2 : 1;
+                        if (state.mode === 'coop') sendCoopAction('heal_tower', {uid: userId, amt: healAmt});
+                        else { state.hp = Math.min(state.maxHp, state.hp + healAmt); updateUI(); }
+                        reduceAllWeaponCooldowns(0.20 * spaceHealLvl, 'lastSpaceTime');
                     }
                     
                     let minX = getCameraX();
@@ -6088,12 +6406,20 @@
                     let dotD = corLvl > 0 ? (2 + corLvl * 2) : 0;
                     let dotT = corLvl > 0 ? (3 + corLvl) : 0;
                     const atHealLvl = getWeaponUpgLevel('at','at_heal');
-                    if (atHealLvl > 0 && Math.random() < (0.20 + atHealLvl * 0.20)) {
-                        if (state.mode === 'coop') sendCoopAction('heal_tower', {uid: userId, amt: 1});
-                        else { state.hp = Math.min(state.maxHp, state.hp + 1); updateUI(); }
-                    }
+                    const stripShield = atHealLvl > 0 ? 1 : 0;
+                    const vulnMult = atHealLvl > 0 ? (0.20 * atHealLvl) : 0;
+                    const vulnDur = atHealLvl > 0 ? 5.0 : 0;
                     if (state.mode === 'coop') {
-                        sendCoopAction('refresh', {push: 800, dmg, stun, dotDmg: dotD, dotDur: dotT, minX: getCameraX(), maxX: getCameraX() + canvas.width});
+                        const minX = getCameraX(), maxX = minX + canvas.width;
+                        if (!state.isHost && vulnMult > 0) {
+                            state.enemies.forEach(en => {
+                                if (en.x >= minX && en.x <= maxX && !(isPvpMode() && en.ownerUid === userId)) {
+                                    en.vulnMult = Math.max(en.vulnMult || 0, vulnMult);
+                                    en.vulnTimer = Math.max(en.vulnTimer || 0, vulnDur);
+                                }
+                            });
+                        }
+                        sendCoopAction('refresh', {push: 800, dmg, stun, dotDmg: dotD, dotDur: dotT, stripShield, vulnMult, vulnDur, minX, maxX});
                         if (isSharedArena()) sendSharedFx('at', { x: Math.round(state.towerX), y: Math.round(state.towerY) });
                     } else {
                         const cx = state.towerX, cy = state.towerY;
@@ -6104,6 +6430,11 @@
                             en.x = Math.max(-40, Math.min(canvas.width + 40, cx + Math.cos(ang) * targetDist));
                             en.y = Math.max(-40, Math.min(canvas.height + 40, cy + Math.sin(ang) * targetDist));
                             reaimEnemyToTower(en);
+                            if (stripShield > 0) en.stripEncShield(stripShield);
+                            if (vulnMult > 0) {
+                                en.vulnMult = Math.max(en.vulnMult || 0, vulnMult);
+                                en.vulnTimer = Math.max(en.vulnTimer || 0, vulnDur);
+                            }
                             en.takeDamage(dmg, 'at');
                             if (en.hp > 0) {
                                 en.stunTime = Math.max(en.stunTime, stun);
@@ -6228,37 +6559,53 @@
                     const execLvl = getWeaponUpgLevel('ctrlx', 'cut_exec');
                     const pwrLvl = getWeaponUpgLevel('ctrlx', 'cut_power');
                     const stealLvl = getWeaponUpgLevel('ctrlx', 'cut_steal');
+                    const hasFullCut = getWeaponUpgLevel('ctrlx', 'cut_size') > 0;
+                    const hasCrossSlash = hasFullCut && pwrLvl > 0;
                     let cd = getCD(10000 - execLvl * 2000);
                     if (performance.now() - state.lastCtrlXTime > cd || state.lastCtrlXTime === 0) {
                         state.lastCtrlXTime = performance.now(); playSound('laser');
-                        let w = getWeaponUpgLevel('ctrlx','cut_size') > 0 ? 1500 : (250 + pwrLvl * 35);
-                        let h = getWeaponUpgLevel('ctrlx','cut_size') > 0 ? 1500 : (250 + pwrLvl * 35);
+                        let w = hasFullCut ? 1500 : (250 + pwrLvl * 35);
+                        let h = hasFullCut ? 1500 : (250 + pwrLvl * 35);
                         let beamW = 12 + pwrLvl * 4;
                         
                         let cutArea = { x: state.mouseX, y: state.mouseY, w: w, h: h };
                         
                         state.beams.push(new Beam(cutArea.x - w/2, cutArea.y - h/2, cutArea.x + w/2, cutArea.y + h/2, beamW, '#f43f5e'));
                         state.beams.push(new Beam(cutArea.x - w/2, cutArea.y + h/2, cutArea.x + w/2, cutArea.y - h/2, beamW, '#f43f5e'));
+                        if (hasCrossSlash) {
+                            const crossW = Math.max(10, Math.round(beamW * 0.8));
+                            state.beams.push(new Beam(cutArea.x - w/2, cutArea.y, cutArea.x + w/2, cutArea.y, crossW, '#fb7185'));
+                            state.beams.push(new Beam(cutArea.x, cutArea.y - h/2, cutArea.x, cutArea.y + h/2, crossW, '#fb7185'));
+                        }
                         if (isSharedArena()) {
-                            sendSharedFx('ctrlx', { x: Math.round(cutArea.x), y: Math.round(cutArea.y), w, h });
+                            sendSharedFx('ctrlx', { x: Math.round(cutArea.x), y: Math.round(cutArea.y), w, h, cross: hasCrossSlash ? 1 : 0 });
                         }
                         
                         let dmg = 10 + pwrLvl * 10;
                         let hitThickness = 30 + pwrLvl * 10;
+                        let hitCount = 0;
+                        let totalBonusScore = 0;
+                        let totalBonusExp = 0;
                         state.enemies.slice().forEach(en => {
                             if (isPvpMode() && en.ownerUid === userId) return;
                             let dist1 = distPointToSegment(en.x, en.y, cutArea.x - w/2, cutArea.y - h/2, cutArea.x + w/2, cutArea.y + h/2);
                             let dist2 = distPointToSegment(en.x, en.y, cutArea.x - w/2, cutArea.y + h/2, cutArea.x + w/2, cutArea.y - h/2);
-                            if (dist1 < hitThickness + en.width/2 || dist2 < hitThickness + en.width/2) {
-                                if (stealLvl > 0 && Math.random() < 0.35 * stealLvl) {
-                                    const bonusScore = 5 * stealLvl;
-                                    state.score += bonusScore;
-                                    if (state.mode === 'coop' && !state.isHost) sendCoopAction('add_score', { amt: bonusScore });
-                                    updateUI();
+                            const hitX = (dist1 < hitThickness + en.width/2 || dist2 < hitThickness + en.width/2);
+                            let hitPlus = false;
+                            if (hasCrossSlash) {
+                                let dist3 = distPointToSegment(en.x, en.y, cutArea.x - w/2, cutArea.y, cutArea.x + w/2, cutArea.y);
+                                let dist4 = distPointToSegment(en.x, en.y, cutArea.x, cutArea.y - h/2, cutArea.x, cutArea.y + h/2);
+                                hitPlus = (dist3 < hitThickness + en.width/2 || dist4 < hitThickness + en.width/2);
+                            }
+                            if (hitX || hitPlus) {
+                                hitCount++;
+                                if (stealLvl > 0) {
+                                    totalBonusScore += 5 * stealLvl;
+                                    totalBonusExp += 3 * stealLvl;
                                 }
-                                let finalDmg = dmg;
-                                if (execLvl > 0 && !isPvpMode() && !(en.specialType === 'enc' && en.shieldLayers > 0) && ((en.hp - dmg) / en.maxHp) <= (0.15 + execLvl * 0.08)) {
-                                    finalDmg = Math.max(dmg, en.hp + 999);
+                                let finalDmg = (hitX && hitPlus) ? Math.round(dmg * 1.35) : dmg;
+                                if (execLvl > 0 && !isPvpMode() && !(en.specialType === 'enc' && en.shieldLayers > 0) && ((en.hp - finalDmg) / en.maxHp) <= (0.15 + execLvl * 0.08)) {
+                                    finalDmg = Math.max(finalDmg, en.hp + 999);
                                     createExplosion(en.x, en.y, '#fb7185', 14);
                                 }
                                 const bleedLvl = getWeaponUpgLevel('ctrlx','cut_bleed');
@@ -6272,6 +6619,18 @@
                                 }
                             }
                         });
+                        if (stealLvl > 0 && hitCount > 0) {
+                            state.score += totalBonusScore;
+                            if (state.mode === 'coop' && !state.isHost && totalBonusScore > 0) {
+                                sendCoopAction('add_score', { amt: totalBonusScore });
+                            }
+                            state.lastCtrlXTime -= Math.min(cd * 0.75, hitCount * 400 * stealLvl);
+                            if (state.mode === 'single' && totalBonusExp > 0) {
+                                grantSingleExp(totalBonusExp);
+                            } else {
+                                updateUI();
+                            }
+                        }
                     }
                 }
                 else if (e.key.toLowerCase() === 'c' && state.unlockedWeapons.includes('ctrlc')) {
@@ -6290,7 +6649,7 @@
                         let shLvl = getWeaponUpgLevel('ctrlc', 'copy_shield');
                         if (shLvl > 0) {
                             const shDur = 1200 + shLvl * 700;
-                            state.shield = { radius: 58 + shLvl * 8, life: shDur, maxLife: shDur, wId: 'ctrlc', update(dt) { this.life -= dt; } };
+                            grantTowerShield(58 + shLvl * 8, shDur, 'ctrlc');
                         }
                         if (isPvpMode()) {
                             const myLocalC = state.cweapons.filter(cw => !cw.visualOnly);
@@ -6316,13 +6675,15 @@
                     e.preventDefault();
                     const cacheLvl = getWeaponUpgLevel('ctrlv', 'paste_cache');
                     const multiLvl = getWeaponUpgLevel('ctrlv', 'paste_multi');
+                    const pDmgLvl = getWeaponUpgLevel('ctrlv', 'paste_dmg');
                     let cd = getCD(8000 - cacheLvl * 1500);
                     if (performance.now() - state.lastCtrlVTime > cd || state.lastCtrlVTime === 0) {
                         state.lastCtrlVTime = performance.now();
                         state.ctrlVActive = true; playSound('laser');
                         let size = 200 + getWeaponUpgLevel('ctrlv','paste_size')*50;
-                        let dmg = 2 + getWeaponUpgLevel('ctrlv','paste_dmg')*2;
+                        let dmg = 12 + pDmgLvl * 10;
                         let stun = getWeaponUpgLevel('ctrlv','paste_stun') * 1.0;
+                        let slowDur = pDmgLvl > 0 ? (1.2 + pDmgLvl * 0.3) : 0;
                         const spawnV = (vx, vy) => {
                             if (isPvpMode()) {
                                 const myLocalV = state.vweapons.filter(vw => !vw.visualOnly);
@@ -6331,7 +6692,7 @@
                                     if (idxOldV > -1) state.vweapons.splice(idxOldV, 1);
                                 }
                             }
-                            state.vweapons.push(new VWeapon(vx, vy, size, dmg, stun));
+                            state.vweapons.push(new VWeapon(vx, vy, size, dmg, stun, null, null, false, slowDur));
                             if (isSharedArena()) {
                                 sendSharedFx('ctrlv', { x: Math.round(vx), y: Math.round(vy), size, tx: Math.round(state.towerX), ty: Math.round(state.towerY) });
                             }
@@ -6412,8 +6773,9 @@
                 let cd = getCD(1000 - scdLvl * 200);
                 if (performance.now() - state.lastScrollTime > cd || state.lastScrollTime === 0) {
                     state.lastScrollTime = performance.now(); playSound('wave');
+                    const sDmgLvl = getWeaponUpgLevel('scroll', 'scroll_dmg');
                     let r = 120 + getWeaponUpgLevel('scroll', 'scroll_size') * 45;
-                    let dmg = 5 + getWeaponUpgLevel('scroll', 'scroll_dmg') * 3;
+                    let dmg = 6 + sDmgLvl * 6;
                     let push = getWeaponUpgLevel('scroll', 'scroll_push') * 30;
                     let stunSec = scdLvl * 0.4;
                     
@@ -6421,13 +6783,14 @@
                         state.rings.push(new WaveRing(state.towerX, state.towerY, wr, '#0ea5e9'));
                         createExplosion(state.towerX, state.towerY, '#0ea5e9', 24);
                         if (state.mode === 'coop') {
-                            sendCoopAction('scroll', {x: state.towerX, y: state.towerY, r: wr, dmg: wdmg, push: wpush});
+                            sendCoopAction('scroll', {x: state.towerX, y: state.towerY, r: wr, dmg: wdmg, push: wpush, auraBonus: sDmgLvl > 0 ? 1.5 : 1});
                             if (wstun > 0) sendCoopAction('aoe_stun', {x: state.towerX, y: state.towerY, r: wr, stun: wstun, wId: 'scroll'});
                             if (isSharedArena()) sendSharedFx('scroll', { x: Math.round(state.towerX), y: Math.round(state.towerY), r: wr });
                         } else {
                             state.enemies.slice().forEach(en => {
                                 if (Math.hypot(en.x - state.towerX, en.y - state.towerY) < wr) {
-                                    en.takeDamage(wdmg, 'scroll');
+                                    const finalWdmg = (sDmgLvl > 0 && en.inAura) ? Math.round(wdmg * 1.5) : wdmg;
+                                    en.takeDamage(finalWdmg, 'scroll');
                                     if (wstun > 0 && en.hp > 0) en.stunTime = Math.max(en.stunTime, wstun);
                                     if (wpush > 0 && en.hp > 0) {
                                         let angle = Math.atan2(en.y - state.towerY, en.x - state.towerX);
@@ -6646,11 +7009,11 @@
             // 雷射牆繪製
             if (state.isLeftMouseDown && state.unlockedWeapons.includes('laserwall')) {
                 let wallTimeLvl = getWeaponUpgLevel('laserwall','wall_time');
-                let maxDrawTime = 1000 + wallTimeLvl * 700;
+                let maxDrawTime = 600 + wallTimeLvl * 420;
                 if (performance.now() - state.wallDrawStartTime < maxDrawTime) {
                     if (Math.hypot(state.mouseX - state.lastWallX, state.mouseY - state.lastWallY) > 20) {
                         let life = 3000 + wallTimeLvl * 3000;
-                        let dmg = 1 + getWeaponUpgLevel('laserwall','wall_dmg')*2;
+                        let dmg = 4 + getWeaponUpgLevel('laserwall','wall_dmg')*5;
                         let stun = getWeaponUpgLevel('laserwall','wall_stun') * 1.0;
                         let thickLvl = getWeaponUpgLevel('laserwall','wall_thick');
                         let arcLvl = getWeaponUpgLevel('laserwall','wall_arc');
