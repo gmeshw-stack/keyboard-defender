@@ -269,7 +269,7 @@
             <div class="flex-1 text-left flex flex-col">
                 <h2 class="text-4xl font-black text-blue-400 mb-2">鍵鼠防衛戰</h2>
                 <h3 class="text-xl text-yellow-400 mb-1 font-bold">ROGUE-LIKE 檔案特訓</h3>
-                <p class="text-xs text-emerald-300/90 mb-3 font-semibold">✨ 最新版本：雷射牆繪圖時間再減40%；共鬥特殊怪每2回合增1種，自爆怪第10回合登場、每4回合強化</p>
+                <p class="text-xs text-emerald-300/90 mb-3 font-semibold">✨ 最新版本：雷射牆繪製改0.2秒(+0.1秒/級)；共鬥特殊怪每2回合增1種，自爆怪第10回合登場、每4回合強化</p>
                 <div class="text-slate-300 leading-relaxed bg-slate-900 p-4 rounded-xl border border-slate-700 flex-1 overflow-y-auto max-h-64">
                     <p class="mb-2">⚠️ 系統警告：大量垃圾檔案試圖癱瘓主機！</p>
                     <ul class="list-disc pl-5 space-y-2 text-sm mb-4">
@@ -7214,7 +7214,7 @@
             // 雷射牆繪製
             if (state.isLeftMouseDown && state.unlockedWeapons.includes('laserwall')) {
                 let wallTimeLvl = getWeaponUpgLevel('laserwall','wall_time');
-                let maxDrawTime = 360 + wallTimeLvl * 252;
+                let maxDrawTime = 200 + wallTimeLvl * 100;
                 if (performance.now() - state.wallDrawStartTime < maxDrawTime) {
                     if (Math.hypot(state.mouseX - state.lastWallX, state.mouseY - state.lastWallY) > 20) {
                         let life = 3000 + wallTimeLvl * 3000;
