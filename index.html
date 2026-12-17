@@ -269,7 +269,7 @@
             <div class="flex-1 text-left flex flex-col">
                 <h2 class="text-4xl font-black text-blue-400 mb-2">鍵鼠防衛戰</h2>
                 <h3 class="text-xl text-yellow-400 mb-1 font-bold">ROGUE-LIKE 檔案特訓</h3>
-                <p class="text-xs text-emerald-300/90 mb-3 font-semibold">✨ 最新版本：新增升級「封鎖」功能（開場 1 次，每逢 3 倍數等級／回合 +1 次）</p>
+                <p class="text-xs text-emerald-300/90 mb-3 font-semibold">✨ 最新版本：雷射牆繪圖時間再減40%；共鬥特殊怪每2回合增1種，自爆怪第10回合登場、每4回合強化</p>
                 <div class="text-slate-300 leading-relaxed bg-slate-900 p-4 rounded-xl border border-slate-700 flex-1 overflow-y-auto max-h-64">
                     <p class="mb-2">⚠️ 系統警告：大量垃圾檔案試圖癱瘓主機！</p>
                     <ul class="list-disc pl-5 space-y-2 text-sm mb-4">
@@ -2073,15 +2073,16 @@
             return { x: canvas.width / 2, y: canvas.height / 2, ok: false };
         }
 
-        // 計算邏輯炸彈(.BOMB)死亡自爆半徑：初始100(比散熱Lv1的120小一點)，每10000分/10回合+25，至50000分/50回合達200(同散熱Lv3的200)
+        // 計算邏輯炸彈(.BOMB)死亡自爆半徑：初始100(比散熱Lv1的120小一點)，單人每10000分、共鬥自第10回合起每4回合+25，至50000分/第26回合達200(同散熱Lv3的200)
         function getBoomBlastRadius() {
-            let tier10 = 1;
+            let step = 0;
             if (state.mode === 'coop') {
-                tier10 = Math.floor((state.wave || 1) / 10);
+                const wv = state.wave || 1;
+                step = wv >= 10 ? Math.min(4, Math.floor((wv - 10) / 4)) : 0;
             } else {
-                tier10 = Math.floor((state.score || 0) / 10000);
+                const tier10 = Math.floor((state.score || 0) / 10000);
+                step = Math.max(0, Math.min(4, tier10 - 1));
             }
-            const step = Math.max(0, Math.min(4, tier10 - 1));
             return 100 + step * 25;
         }
 
@@ -2156,7 +2157,7 @@
             }
         }
 
-        // 依單人分數或多人合作回合決定特殊敵人檔案種類 (原6種每500分/5回合解鎖各10%；邏輯炸彈.BOMB於10000分/10回合5%、20000分/20回合10%，最終特殊70%、正常30%)
+        // 依單人分數或多人合作回合決定特殊敵人檔案種類 (單人每500分、多人同圖/分圖共鬥每2回合解鎖各10%；邏輯炸彈.BOMB於10000分/第10回合起5%、20000分/第14回合起10%，最終特殊70%、正常30%)
         function rollSpecialEnemyType() {
             if (state.mode === 'tutorial' || isPvpMode()) return null;
             let tier = 0;
@@ -2168,8 +2169,8 @@
                 else if (sc >= 10000) boomSlots = 1;
             } else if (state.mode === 'coop') {
                 const wv = state.wave || 1;
-                tier = Math.min(6, Math.floor(wv / 5));
-                if (wv >= 20) boomSlots = 2;
+                tier = Math.min(6, Math.floor(wv / 2));
+                if (wv >= 14) boomSlots = 2;
                 else if (wv >= 10) boomSlots = 1;
             }
             if (tier <= 0 && boomSlots <= 0) return null;
@@ -2315,21 +2316,34 @@
                     this.vx = Math.cos(angle) * baseSpeed;
                     this.vy = Math.sin(angle) * baseSpeed;
                 } else if (state.coopSubMode === 'shared') {
-                    // 同圖即時共鬥模式：敵人統一從畫面左側進攻，朝最右側共同主機推進
+                    // 同圖即時共鬥模式：敵人從最左邊界，以及上下邊界前半段(50%)進攻，朝最右側共同主機推進
                     let pCount = state.players ? Math.max(1, state.players.length) : 1;
-                    this.x = -40;
                     this.currentZone = 0;
-                    this.y = 80 + Math.random() * (canvas.height - 160);
+                    baseSpeed = 0.32 + Math.random() * 0.32 + (lvl * 0.05);
+                    if (specialOpts && specialOpts.baseSpeed !== undefined) baseSpeed = specialOpts.baseSpeed;
+                    const spawnEdge = Math.floor(Math.random() * 3); // 0: 最左邊界, 1: 上邊界前半段(50%), 2: 下邊界前半段(50%)
+                    if (spawnEdge === 1) {
+                        this.x = 20 + Math.random() * (canvas.width * 0.5 - 20);
+                        this.y = -40;
+                        this.vx = baseSpeed * (0.75 + Math.random() * 0.25);
+                        this.vy = baseSpeed * (0.55 + Math.random() * 0.45);
+                    } else if (spawnEdge === 2) {
+                        this.x = 20 + Math.random() * (canvas.width * 0.5 - 20);
+                        this.y = canvas.height + 40;
+                        this.vx = baseSpeed * (0.75 + Math.random() * 0.25);
+                        this.vy = -baseSpeed * (0.55 + Math.random() * 0.45);
+                    } else {
+                        this.x = -40;
+                        this.y = 80 + Math.random() * (canvas.height - 160);
+                        this.vx = baseSpeed;
+                        this.vy = (Math.random() - 0.5) * baseSpeed * 0.8;
+                    }
                     if (specialOpts && specialOpts.x !== undefined) { this.x = specialOpts.x; this.y = specialOpts.y; }
                     if (pCount > 1 && !(specialOpts && specialOpts.maxHp !== undefined)) {
                         this.maxHp = Math.max(1, Math.ceil(this.maxHp * (1 + (pCount - 1) * 0.35)));
                         this.hp = this.maxHp;
                         if (!this.specialType) this.color = this.maxHp > 3 ? '#ef4444' : '#64748b';
                     }
-                    baseSpeed = 0.32 + Math.random() * 0.32 + (lvl * 0.05);
-                    if (specialOpts && specialOpts.baseSpeed !== undefined) baseSpeed = specialOpts.baseSpeed;
-                    this.vx = baseSpeed;
-                    this.vy = (Math.random() - 0.5) * baseSpeed * 0.8;
                 } else {
                     let pCount = state.players ? Math.max(1, state.players.length) : 1;
                     this.x = -40; 
@@ -2355,6 +2369,7 @@
                     this.vy = (Math.random() - 0.5) * baseSpeed * 0.8;
                 }
 
+                this.enteredArenaY = (this.y >= 60 && this.y <= canvas.height - 60);
                 this.baseSpeed = baseSpeed;
                 this.initSpecialAttributes(specialOpts);
                 
@@ -2597,7 +2612,7 @@
                         
                         if (state.mode === 'coop') {
                             if (this.specialType === 'aim') {
-                                if (this.aimState === 0 && this.x >= this.aimTriggerX && this.x < mainX - 150) {
+                                if (this.aimState === 0 && this.enteredArenaY !== false && this.x >= this.aimTriggerX && this.x < mainX - 150) {
                                     this.aimState = 1;
                                     this.aimTimer = 650;
                                     this.pickCoopAimTarget(mainX);
@@ -2619,7 +2634,7 @@
                                     return;
                                 }
                             } else if (this.specialType === 'blink' && this.blinkState === 1) {
-                                if (this.x <= 25 || this.x >= mainX - 155) {
+                                if (this.x <= 25 || this.x >= mainX - 155 || this.enteredArenaY === false) {
                                     this.blinkState = 0;
                                 } else {
                                     this.blinkChargeTimer -= dt;
@@ -2665,7 +2680,7 @@
                             this.x = Math.max(-45, this.x + stepX);
 
                             let stepY = this.vy * Math.max(0.25, speedMult) * (isEndgameRush ? 1.5 : 1.0);
-                            if (this.specialType === 'zig') {
+                            if (this.specialType === 'zig' && this.enteredArenaY !== false) {
                                 const newPhase = this.zigPhase + Math.max(0.5, stepX) * 0.048;
                                 const nextWave = 44 * Math.sin(newPhase) * this.zigSign;
                                 const dWave = nextWave - this.zigLastOffset;
@@ -2686,8 +2701,20 @@
                                 this.lastProgressX = this.x;
                             }
 
-                            if (this.y < 60) { this.y = 60; this.vy = Math.abs(this.vy); }
-                            if (this.y > canvas.height - 60) { this.y = canvas.height - 60; this.vy = -Math.abs(this.vy); }
+                            if (this.enteredArenaY === false) {
+                                if (this.y >= 60 && this.y <= canvas.height - 60) {
+                                    this.enteredArenaY = true;
+                                } else if (this.y < 60) {
+                                    this.y = Math.max(-45, this.y);
+                                    this.vy = Math.max(0.25, Math.abs(this.vy));
+                                } else if (this.y > canvas.height - 60) {
+                                    this.y = Math.min(canvas.height + 45, this.y);
+                                    this.vy = -Math.max(0.25, Math.abs(this.vy));
+                                }
+                            } else {
+                                if (this.y < 60) { this.y = 60; this.vy = Math.abs(this.vy); }
+                                if (this.y > canvas.height - 60) { this.y = canvas.height - 60; this.vy = -Math.abs(this.vy); }
+                            }
                             
                             // 判斷是否跨過邊界進入下一位玩家防區
                             let newZone = Math.floor(Math.max(0, this.x) / canvas.width);
@@ -2696,7 +2723,7 @@
                                 this.vy = (Math.random() - 0.5) * this.vx * 1.2;
                             }
 
-                            if (this.specialType === 'blink' && !isEndgameRush && this.x > 25 && this.x < mainX - 165) {
+                            if (this.specialType === 'blink' && !isEndgameRush && this.enteredArenaY !== false && this.x > 25 && this.x < mainX - 165) {
                                 this.blinkCooldown -= dt;
                                 if (this.blinkCooldown <= 0) {
                                     this.blinkState = 1;
@@ -3632,7 +3659,9 @@
                             } else {
                                 let angle = Math.atan2(en.y - action.data.y, en.x - action.data.x);
                                 en.x = Math.max(zStart + 15, Math.min(mainSafeX, en.x + Math.cos(angle) * action.data.push));
-                                en.y = Math.max(60, Math.min(canvas.height - 60, en.y + Math.sin(angle) * action.data.push));
+                                const minArenaY = en.enteredArenaY === false ? -40 : 60;
+                                const maxArenaY = en.enteredArenaY === false ? (canvas.height + 40) : (canvas.height - 60);
+                                en.y = Math.max(minArenaY, Math.min(maxArenaY, en.y + Math.sin(angle) * action.data.push));
                             }
                         }
                     }
@@ -3950,8 +3979,10 @@
                                     const sOpts = !isPvpMode() ? { specialType: eArr[6] || null, specialMeta: eArr[7] !== undefined ? eArr[7] : 0 } : null;
                                     en = new Enemy(eArr[0], pOpts, sOpts);
                                     en.x = eArr[1]; en.y = eArr[2];
+                                    en.enteredArenaY = (en.y >= 60 && en.y <= canvas.height - 60);
                                 }
                                 en.serverX = eArr[1]; en.serverY = eArr[2];
+                                if (!en.enteredArenaY && en.serverY >= 60 && en.serverY <= canvas.height - 60) en.enteredArenaY = true;
                                 en.hp = eArr[3]; en.maxHp = eArr[4]; en.stunTime = eArr[5] > 0 ? 1 : 0;
                                 if (isPvpMode()) {
                                     en.pvpReqWeapon = eArr[6] || 'any';
@@ -4561,7 +4592,7 @@
                 if (state.passives.autoclick > 0 && timestamp - state.lastAutoclickTime > autoCD && !state.isDead) {
                     state.lastAutoclickTime = timestamp;
                     let inScreen = state.enemies
-                        .filter(e => e.hp > 0 && !(isPvpMode() && e.ownerUid === userId) && e.x > getCameraX() && e.x < getCameraX() + canvas.width)
+                        .filter(e => e.hp > 0 && !(isPvpMode() && e.ownerUid === userId) && e.x > getCameraX() && e.x < getCameraX() + canvas.width && !(state.mode === 'coop' && state.coopSubMode === 'shared' && (e.y < 0 || e.y > canvas.height)))
                         .sort((a, b) => Math.hypot(a.x - state.towerX, a.y - state.towerY) - Math.hypot(b.x - state.towerX, b.y - state.towerY));
                     if (inScreen.length > 0) {
                         let dmg = 8 + state.passives.autoclick * 6;
@@ -6631,7 +6662,7 @@
                     const maxX = minX + canvas.width;
                     const candidates = [];
                     state.enemies.forEach(en => {
-                        if (state.mode === 'coop' && (en.x < minX || en.x > maxX)) return;
+                        if (state.mode === 'coop' && (en.x < minX || en.x > maxX || (state.coopSubMode === 'shared' && (en.y < 0 || en.y > canvas.height)))) return;
                         if (isPvpMode() && !en.canBeDamagedBy('del', null, userId)) return;
                         candidates.push({ en, d: Math.hypot(en.x - state.towerX, en.y - state.towerY) });
                     });
@@ -7183,7 +7214,7 @@
             // 雷射牆繪製
             if (state.isLeftMouseDown && state.unlockedWeapons.includes('laserwall')) {
                 let wallTimeLvl = getWeaponUpgLevel('laserwall','wall_time');
-                let maxDrawTime = 600 + wallTimeLvl * 420;
+                let maxDrawTime = 360 + wallTimeLvl * 252;
                 if (performance.now() - state.wallDrawStartTime < maxDrawTime) {
                     if (Math.hypot(state.mouseX - state.lastWallX, state.mouseY - state.lastWallY) > 20) {
                         let life = 3000 + wallTimeLvl * 3000;
