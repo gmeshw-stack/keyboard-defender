@@ -269,7 +269,7 @@
             <div class="flex-1 text-left flex flex-col">
                 <h2 class="text-4xl font-black text-blue-400 mb-2">鍵鼠防衛戰</h2>
                 <h3 class="text-xl text-yellow-400 mb-1 font-bold">ROGUE-LIKE 檔案特訓</h3>
-                <p class="text-xs text-emerald-300/90 mb-3 font-semibold">✨ 最新版本：調降機槍威力與發射速度；穿透改為命中隨機散射2~6發弱化小子彈(最高Lv.5)</p>
+                <p class="text-xs text-emerald-300/90 mb-3 font-semibold">✨ 最新版本：調降機槍子彈威力；穿透改為命中隨機散射2~6發弱化小子彈(最高Lv.5)</p>
                 <div class="text-slate-300 leading-relaxed bg-slate-900 p-4 rounded-xl border border-slate-700 flex-1 overflow-y-auto max-h-64">
                     <p class="mb-2">⚠️ 系統警告：大量垃圾檔案試圖癱瘓主機！</p>
                     <ul class="list-disc pl-5 space-y-2 text-sm mb-4">
@@ -3746,7 +3746,7 @@
                     const ang = baseAng + (s - Math.floor(scatter / 2)) * 0.11;
                     const tx = ev.sx + Math.cos(ang) * 300;
                     const ty = ev.sy + Math.sin(ang) * 300;
-                    state.bullets.push(new Bullet(ev.sx, ev.sy, tx, ty, 11, 0, 0, pColor, true, 4, 0, 0, ev.splitCount || 0));
+                    state.bullets.push(new Bullet(ev.sx, ev.sy, tx, ty, 15, 0, 0, pColor, true, 4, 0, 0, ev.splitCount || 0));
                 }
                 playSound('shoot');
             } else if (ev.fxType === 'bounce') {
@@ -4701,7 +4701,7 @@
                     if (!state.pvpLeftHoldFired && timestamp - state.pvpLeftDownTime >= 220 && Math.hypot(state.mouseX - state.dragStartX, state.mouseY - state.dragStartY) <= 25) {
                         if (tryPvpSummonCommand('machinegun')) state.pvpLeftHoldFired = true;
                     }
-                } else if (!state.isDead && state.isLeftMouseDown && state.unlockedWeapons.includes('machinegun') && timestamp - state.lastMgShot > (isPvpMode() ? 100 : (280 - getWeaponUpgLevel('machinegun','mg_speed')*35))) {
+                } else if (!state.isDead && state.isLeftMouseDown && state.unlockedWeapons.includes('machinegun') && timestamp - state.lastMgShot > (isPvpMode() ? 100 : (150 - getWeaponUpgLevel('machinegun','mg_speed')*25))) {
                     let scatter = 1 + getWeaponUpgLevel('machinegun','mg_scatter') * 2;
                     let calLvl = getWeaponUpgLevel('machinegun','mg_caliber');
                     let expLvl = getWeaponUpgLevel('machinegun','mg_explosive');
@@ -4715,7 +4715,7 @@
                         let ang = baseAng + (s - Math.floor(scatter/2)) * 0.11;
                         let tx = state.towerX + Math.cos(ang) * 300;
                         let ty = state.towerY + Math.sin(ang) * 300;
-                        state.bullets.push(new Bullet(state.towerX, state.towerY, tx, ty, 11, mgDmg, 0, '#facc15', false, mgRad, mgKb, expLvl, splitCount));
+                        state.bullets.push(new Bullet(state.towerX, state.towerY, tx, ty, 15, mgDmg, 0, '#facc15', false, mgRad, mgKb, expLvl, splitCount));
                     }
                     if (isSharedArena()) {
                         sendSharedFx('mg', { sx: Math.round(state.towerX), sy: Math.round(state.towerY), tx: Math.round(state.mouseX), ty: Math.round(state.mouseY), scatter, splitCount });
