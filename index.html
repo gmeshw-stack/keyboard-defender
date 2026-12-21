@@ -269,7 +269,7 @@
             <div class="flex-1 text-left flex flex-col">
                 <h2 class="text-4xl font-black text-blue-400 mb-2">鍵鼠防衛戰</h2>
                 <h3 class="text-xl text-yellow-400 mb-1 font-bold">ROGUE-LIKE 檔案特訓</h3>
-                <p class="text-xs text-emerald-300/90 mb-3 font-semibold">✨ 最新版本：雷射牆繪製改0.2秒(+0.1秒/級)；共鬥特殊怪每2回合增1種，自爆怪第10回合登場、每4回合強化</p>
+                <p class="text-xs text-emerald-300/90 mb-3 font-semibold">✨ 最新版本：調降機槍威力與發射速度；穿透改為命中隨機散射2~6發弱化小子彈(最高Lv.5)</p>
                 <div class="text-slate-300 leading-relaxed bg-slate-900 p-4 rounded-xl border border-slate-700 flex-1 overflow-y-auto max-h-64">
                     <p class="mb-2">⚠️ 系統警告：大量垃圾檔案試圖癱瘓主機！</p>
                     <ul class="list-disc pl-5 space-y-2 text-sm mb-4">
@@ -734,7 +734,7 @@
          *  ==================== */
         const WEAPONS = {
             'laser': { id: 'laser', name: '雷射滑鼠', short: '雷射', tip: '【預設開啟】滑鼠游標滑過敵人造成持續傷害。', color: '#3b82f6', upgrades: [{ id: 'laser_width', name: '寬度強化', desc: '雷射變寬並延長留存時間', max: 3 }, { id: 'laser_freq', name: '高頻雷射', desc: '傷害提升', max: 4 }, { id: 'laser_split', name: '光譜折射', desc: '自動折射', max: 3 }, { id: 'laser_range', name: '遠距聚焦', desc: '雷射最大射程大幅延伸', max: 3 }, { id: 'laser_burn', name: '熱能灼燒', desc: '命中附加持續高溫灼燒與微麻痺', max: 3 }] },
-            'machinegun': { id: 'machinegun', name: '機槍', short: '機槍', tip: '【按住左鍵】連續掃射。', color: '#facc15', upgrades: [{ id: 'mg_speed', name: '射速提升', desc: '射擊加快', max: 4 }, { id: 'mg_pierce', name: '穿甲彈', desc: '穿透敵人', max: 3 }, { id: 'mg_scatter', name: '散射機槍', desc: '增加子彈', max: 3 }, { id: 'mg_caliber', name: '重型口徑', desc: '子彈傷害與彈體加大並附帶擊退', max: 4 }, { id: 'mg_explosive', name: '爆裂彈頭', desc: '命中引發範圍爆破並定向擊退遠離主機', max: 3 }] },
+            'machinegun': { id: 'machinegun', name: '機槍', short: '機槍', tip: '【按住左鍵】連續掃射。', color: '#facc15', upgrades: [{ id: 'mg_speed', name: '射速提升', desc: '射擊加快', max: 4 }, { id: 'mg_split', name: '分裂彈', desc: '命中敵人往隨機方向散射2~6發較弱小子彈', max: 5 }, { id: 'mg_scatter', name: '散射機槍', desc: '增加子彈', max: 3 }, { id: 'mg_caliber', name: '重型口徑', desc: '子彈傷害與彈體加大並附帶擊退', max: 4 }, { id: 'mg_explosive', name: '爆裂彈頭', desc: '命中引發範圍爆破並定向擊退遠離主機', max: 3 }] },
             'laserwall': { id: 'laserwall', name: '雷射牆', short: '光牆', tip: '【按住左鍵拖曳】畫出阻擋並傷害敵人的光牆。', color: '#14b8a6', upgrades: [{ id: 'wall_time', name: '持久電池', desc: '存續延長', max: 3 }, { id: 'wall_dmg', name: '高能電網', desc: '光牆電擊傷害大幅提升 (每級+5)', max: 4 }, { id: 'wall_stun', name: '致盲光牆', desc: '觸碰暈眩', max: 3 }, { id: 'wall_thick', name: '寬幅屏障', desc: '光牆變粗且可重複電擊觸碰敵人', max: 3 }, { id: 'wall_arc', name: '電弧脈衝', desc: '敵人觸碰光牆時釋放範圍電擊震波', max: 3 }] },
             'bomb': { id: 'bomb', name: '拖曳炸彈', short: '炸彈', tip: '【按住左鍵拖曳】放開投擲炸彈。', color: '#f97316', upgrades: [{ id: 'bomb_radius', name: '大當量', desc: '範圍傷害增加', max: 4 }, { id: 'bomb_fire', name: '燃燒地帶', desc: '留下燃燒區', max: 3 }, { id: 'bomb_cluster', name: '集束炸彈', desc: '分裂追蹤', max: 4 }, { id: 'bomb_shock', name: '震撼彈片', desc: '爆炸時震暈並強力擊退範圍內敵人', max: 3 }, { id: 'bomb_aftershock', name: '連鎖餘震', desc: '爆炸後於原地延遲引發二次高傷爆破', max: 3 }] },
             'typing': { id: 'typing', name: '字母爆彈', short: '爆彈', tip: '【鍵盤打字】輸入場上字母引發超大範圍爆炸。', color: '#a855f7', upgrades: [{ id: 'type_dmg', name: '超頻鍵入', desc: '傷害提升', max: 5 }, { id: 'type_heal', name: '吸血程式', desc: '機率補血', max: 3 }, { id: 'type_aoe', name: '語法擴張', desc: '爆炸範圍再大幅擴大', max: 3 }, { id: 'type_fast', name: '高速編譯', desc: '字母球生成加快且場上上限提高', max: 3 }, { id: 'type_chain', name: '遞迴閃電', desc: '引爆時額外降下連鎖閃電麻痺其他敵人', max: 3 }] },
@@ -1847,13 +1847,14 @@
         }
 
         class Bullet {
-            constructor(x, y, tx, ty, speed, dmg, pierce, color = '#facc15', visualOnly = false, radius = 4, knockback = 0, explosiveLvl = 0) {
+            constructor(x, y, tx, ty, speed, dmg, pierce, color = '#facc15', visualOnly = false, radius = 4, knockback = 0, explosiveLvl = 0, splitCount = 0) {
                 this.x = x; this.y = y;
                 const angle = Math.atan2(ty - y, tx - x);
                 this.vx = Math.cos(angle) * speed; this.vy = Math.sin(angle) * speed;
                 this.dmg = dmg; this.pierce = pierce; this.life = 2000; this.hitIds = new Set();
                 this.color = color; this.visualOnly = visualOnly;
                 this.radius = radius; this.knockback = knockback; this.explosiveLvl = explosiveLvl;
+                this.splitCount = splitCount;
             }
             update(dt) { this.x += this.vx * (dt/16); this.y += this.vy * (dt/16); this.life -= dt; }
             draw(ctx) {
@@ -3745,7 +3746,7 @@
                     const ang = baseAng + (s - Math.floor(scatter / 2)) * 0.11;
                     const tx = ev.sx + Math.cos(ang) * 300;
                     const ty = ev.sy + Math.sin(ang) * 300;
-                    state.bullets.push(new Bullet(ev.sx, ev.sy, tx, ty, 15, 0, ev.pierce || 0, pColor, true));
+                    state.bullets.push(new Bullet(ev.sx, ev.sy, tx, ty, 11, 0, 0, pColor, true, 4, 0, 0, ev.splitCount || 0));
                 }
                 playSound('shoot');
             } else if (ev.fxType === 'bounce') {
@@ -4700,11 +4701,13 @@
                     if (!state.pvpLeftHoldFired && timestamp - state.pvpLeftDownTime >= 220 && Math.hypot(state.mouseX - state.dragStartX, state.mouseY - state.dragStartY) <= 25) {
                         if (tryPvpSummonCommand('machinegun')) state.pvpLeftHoldFired = true;
                     }
-                } else if (!state.isDead && state.isLeftMouseDown && state.unlockedWeapons.includes('machinegun') && timestamp - state.lastMgShot > (isPvpMode() ? 100 : (150 - getWeaponUpgLevel('machinegun','mg_speed')*25))) {
+                } else if (!state.isDead && state.isLeftMouseDown && state.unlockedWeapons.includes('machinegun') && timestamp - state.lastMgShot > (isPvpMode() ? 100 : (280 - getWeaponUpgLevel('machinegun','mg_speed')*35))) {
                     let scatter = 1 + getWeaponUpgLevel('machinegun','mg_scatter') * 2;
                     let calLvl = getWeaponUpgLevel('machinegun','mg_caliber');
                     let expLvl = getWeaponUpgLevel('machinegun','mg_explosive');
-                    let mgDmg = 2 + calLvl * 1.5;
+                    let splitLvl = getWeaponUpgLevel('machinegun','mg_split');
+                    let splitCount = splitLvl > 0 ? (1 + splitLvl) : 0;
+                    let mgDmg = 1 + calLvl * 0.75;
                     let mgRad = 4 + calLvl * 1.5;
                     let mgKb = calLvl * 12;
                     let baseAng = Math.atan2(state.mouseY - state.towerY, state.mouseX - state.towerX);
@@ -4712,10 +4715,10 @@
                         let ang = baseAng + (s - Math.floor(scatter/2)) * 0.11;
                         let tx = state.towerX + Math.cos(ang) * 300;
                         let ty = state.towerY + Math.sin(ang) * 300;
-                        state.bullets.push(new Bullet(state.towerX, state.towerY, tx, ty, 15, mgDmg, getWeaponUpgLevel('machinegun','mg_pierce'), '#facc15', false, mgRad, mgKb, expLvl));
+                        state.bullets.push(new Bullet(state.towerX, state.towerY, tx, ty, 11, mgDmg, 0, '#facc15', false, mgRad, mgKb, expLvl, splitCount));
                     }
                     if (isSharedArena()) {
-                        sendSharedFx('mg', { sx: Math.round(state.towerX), sy: Math.round(state.towerY), tx: Math.round(state.mouseX), ty: Math.round(state.mouseY), scatter, pierce: getWeaponUpgLevel('machinegun','mg_pierce') });
+                        sendSharedFx('mg', { sx: Math.round(state.towerX), sy: Math.round(state.towerY), tx: Math.round(state.mouseX), ty: Math.round(state.mouseY), scatter, splitCount });
                     }
                     state.lastMgShot = timestamp; playSound('shoot');
                 }
@@ -4795,6 +4798,7 @@
                 }
 
                 // 更新子彈與碰撞
+                const spawnedSubBullets = [];
                 for (let i = state.bullets.length - 1; i >= 0; i--) {
                     let b = state.bullets[i]; 
                     if (!b) continue;
@@ -4803,9 +4807,12 @@
                     let hit = false;
                     for (let en of state.enemies.slice()) {
                         if (isPvpMode() && !b.visualOnly && en.ownerUid === userId) continue;
+                        if (en.spawnProtectUntil > 0 && performance.now() < en.spawnProtectUntil) continue;
                         if (!b.hitIds.has(en.id) && (en.contains(b.x, b.y) || Math.hypot(en.x - b.x, en.y - b.y) < en.width/2 + b.radius)) {
+                            let hitConfirmed = true;
                             if (!b.visualOnly) {
                                 const hitOk = en.takeDamage(b.dmg, 'machinegun');
+                                hitConfirmed = hitOk;
                                 if (hitOk && b.knockback > 0 && en.hp > 0) {
                                     if (state.mode === 'coop') {
                                         if (!isPvpMode()) {
@@ -4828,7 +4835,7 @@
                                 }
                                 if (b.explosiveLvl > 0) {
                                     const er = 45 + b.explosiveLvl * 20;
-                                    const edmg = 1.5 + b.explosiveLvl * 1.5;
+                                    const edmg = 0.8 + b.explosiveLvl * 0.8;
                                     createExplosion(b.x, b.y, '#fb923c', 6);
                                     state.rings.push(new WaveRing(b.x, b.y, er, '#fb923c'));
                                     if (state.mode === 'coop') sendCoopAction('bomb', {x: b.x, y: b.y, r: er, dmg: edmg, push: b.knockback, pushLeft: true, wId: 'machinegun'});
@@ -4847,11 +4854,30 @@
                             } else {
                                 createExplosion(b.x, b.y, b.color, 2);
                             }
+                            if (b.splitCount > 0 && hitConfirmed) {
+                                const subDmg = b.visualOnly ? 0 : Math.round(b.dmg * 0.4 * 100) / 100;
+                                const subRad = Math.max(2.2, b.radius * 0.55);
+                                const subKb = Math.round(b.knockback * 0.35);
+                                const subColor = b.visualOnly ? b.color : '#fde047';
+                                createExplosion(b.x, b.y, subColor, 3);
+                                for (let k = 0; k < b.splitCount; k++) {
+                                    const randAng = Math.random() * Math.PI * 2;
+                                    const subTx = b.x + Math.cos(randAng) * 200;
+                                    const subTy = b.y + Math.sin(randAng) * 200;
+                                    const subB = new Bullet(b.x, b.y, subTx, subTy, 9.5, subDmg, 0, subColor, b.visualOnly, subRad, subKb, 0, 0);
+                                    subB.life = 850;
+                                    subB.hitIds.add(en.id);
+                                    spawnedSubBullets.push(subB);
+                                }
+                            }
                             b.hitIds.add(en.id);
                             if (b.hitIds.size > b.pierce) { hit = true; break; }
                         }
                     }
                     if (hit) state.bullets.splice(i, 1);
+                }
+                if (spawnedSubBullets.length > 0) {
+                    state.bullets.push(...spawnedSubBullets);
                 }
 
                 // 敵人更新與各種碰撞
